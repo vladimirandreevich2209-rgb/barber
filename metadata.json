@@ -1,0 +1,6 @@
+{
+  "name": "MMC БАРБЕРШОП — Находка",
+  "description": "MMC БАРБЕРШОП by Marina Bazhinova (Mari Men's Cuts) в г. Находка, ул. Комсомольская, 32Б. Стрижём, бреем, укладываем — создаём стиль.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
