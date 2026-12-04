@@ -160,12 +160,13 @@ test('includes Hagi-inspired intro curtain, editorial serif accent, single-row e
   assert.ok(html.includes('class="footer-logo-svg" viewBox="0 0 220 134"'));
   const footerMatch = html.match(/<footer[\s\S]*?<\/footer>/);
   assert.ok(footerMatch && !footerMatch[0].includes('<circle'), 'Footer logo must not contain circular crest border');
-  assert.ok(html.includes('class="footer-hours-dots"'));
+  assert.equal(html.includes('footer-hours-dots'), false);
+  assert.ok(html.includes('class="footer-hours-stack tabular"'));
   assert.equal(html.includes('class="footer-wordmark"'), false);
   assert.ok(html.includes('--font-editorial'));
 });
 
-test('uses centered adaptive scroll-shrinking rounded capsule header and textured off-black/off-white palette', () => {
+test('uses centered adaptive scroll-shrinking rounded capsule header and continuous dark marble canvas', () => {
   assert.ok(html.includes('id="site-header"'));
   assert.ok(html.includes('class="header-dock"'));
   assert.ok(html.includes('header-nav--left'));
@@ -174,8 +175,24 @@ test('uses centered adaptive scroll-shrinking rounded capsule header and texture
   assert.ok(html.includes('.site-header.is-scrolled'));
   assert.ok(html.includes('border-radius: 999px'));
   assert.ok(html.includes("siteHeader.classList.toggle('is-scrolled'"));
+  assert.ok(html.includes('class="site-backdrop"'));
+  assert.ok(html.includes('class="marble-veins-svg"'));
+  assert.equal(html.includes('class="section section--paper"'), false);
+  assert.ok(html.includes('class="section section--seamless"'));
   assert.ok(html.includes('feTurbulence'));
-  assert.ok(html.includes('--bg: #131210'));
-  assert.ok(html.includes('--paper: #EAE3D5'));
   assert.ok(html.includes('--text: #ECE6DA'));
 });
+
+test('reveals master cards one-by-one per row with smooth bidirectional barber scissor cut', () => {
+  const cutMatches = html.match(/data-master-cut/g) || [];
+  assert.equal(cutMatches.length, 6, `Expected 6 master cards with data-master-cut, got ${cutMatches.length}`);
+  assert.ok(html.includes('masterCardCutOpen'));
+  assert.ok(html.includes('masterCardCutClose'));
+  assert.ok(html.includes('masterCutSweepOpen'));
+  assert.ok(html.includes('masterCutSweepClose'));
+  assert.ok(html.includes('is-cutting-close'));
+  assert.ok(html.includes('shearSnipTop'));
+  assert.ok(html.includes('class="master-shears"'));
+  assert.ok(html.includes('updateMasterScrollCuts'));
+});
+

@@ -209,7 +209,7 @@
 
     body {
       margin: 0;
-      background-color: var(--bg);
+      background-color: #11100E;
       color: var(--text);
       font-family: var(--font-sans);
       font-weight: 400;
@@ -217,6 +217,53 @@
       line-height: 1.5;
       letter-spacing: -0.005em;
       overflow-x: hidden;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* CONTINUOUS SEAMLESS DARK MARBLE CANVAS */
+    .site-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: #100F0D;
+      background-image:
+        radial-gradient(ellipse 46% 56% at 8% 22%, rgba(62, 56, 48, 0.28), transparent 72%),
+        radial-gradient(ellipse 48% 58% at 93% 70%, rgba(78, 22, 27, 0.20), transparent 74%),
+        radial-gradient(ellipse 42% 48% at 89% 16%, rgba(56, 51, 44, 0.20), transparent 70%),
+        radial-gradient(ellipse 50% 56% at 7% 84%, rgba(66, 21, 25, 0.18), transparent 72%);
+    }
+
+    .site-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--grain-tex);
+      background-size: 210px 210px;
+      opacity: 0.068;
+      z-index: 2;
+    }
+
+    .site-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 66% 72% at 50% 48%, rgba(15, 14, 12, 0.88) 0%, rgba(15, 14, 12, 0.50) 50%, rgba(15, 14, 12, 0) 100%);
+      z-index: 3;
+    }
+
+    .marble-veins-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
     }
 
     img {
@@ -743,8 +790,7 @@
     /* 2. ARCHITECTURAL FULL-BLEED EDITORIAL HERO */
     .hero {
       position: relative;
-      background-color: var(--bg);
-      border-bottom: 1px solid var(--border);
+      background: transparent;
       overflow: hidden;
     }
 
@@ -787,8 +833,9 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       overflow: hidden;
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background-color: transparent;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0, 0, 0, 0.45) 84%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0, 0, 0, 0.45) 84%, transparent 100%);
     }
 
     .hero-parallax {
@@ -924,8 +971,8 @@
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(90deg, #131210 0%, rgba(19, 18, 16, 0.94) 36%, rgba(19, 18, 16, 0.62) 60%, rgba(19, 18, 16, 0.24) 100%),
-          linear-gradient(180deg, rgba(19, 18, 16, 0.56) 0%, rgba(19, 18, 16, 0) 28%, rgba(19, 18, 16, 0) 72%, rgba(19, 18, 16, 0.94) 100%);
+          linear-gradient(90deg, rgba(17, 16, 14, 0.94) 0%, rgba(17, 16, 14, 0.86) 34%, rgba(17, 16, 14, 0.48) 62%, rgba(17, 16, 14, 0.22) 100%),
+          linear-gradient(180deg, rgba(17, 16, 14, 0.56) 0%, rgba(17, 16, 14, 0) 26%, rgba(17, 16, 14, 0) 68%, rgba(17, 16, 14, 0.88) 100%);
         pointer-events: none;
       }
 
@@ -992,20 +1039,8 @@
     .hero-bar {
       position: relative;
       z-index: 2;
-      background-color: rgba(18, 17, 15, 0.96);
-      border-top: 1px solid var(--border);
+      background: transparent;
       overflow: hidden;
-    }
-
-    .hero-bar::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--grain-tex);
-      background-size: 200px 200px;
-      opacity: 0.065;
-      pointer-events: none;
-      z-index: 0;
     }
 
     .hero-bar-inner {
@@ -1098,20 +1133,9 @@
     .marquee-strip {
       position: relative;
       overflow: hidden;
-      background-color: #121110;
-      border-bottom: 1px solid var(--border);
-      padding-block: 16px 18px;
+      background: transparent;
+      padding-block: 24px 20px;
       user-select: none;
-    }
-
-    .marquee-strip::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--grain-tex);
-      background-size: 180px 180px;
-      opacity: 0.065;
-      pointer-events: none;
     }
 
     .marquee-track {
@@ -1169,88 +1193,23 @@
       }
     }
 
-    /* SHARED SECTION HEADER */
+    /* SHARED SEAMLESS SECTION LAYOUT */
     .section {
-      padding-block: 64px;
-      border-bottom: 1px solid var(--border);
-      scroll-margin-top: 74px;
-    }
-
-    .section--paper {
       position: relative;
-      background-color: var(--paper);
-      color: var(--paper-ink);
-      border-bottom-color: var(--paper-border);
-      overflow: hidden;
-    }
-
-    .section--paper::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        radial-gradient(ellipse 70% 50% at 15% 15%, rgba(179, 168, 146, 0.18), transparent 65%),
-        radial-gradient(ellipse 65% 45% at 85% 85%, rgba(179, 168, 146, 0.16), transparent 65%),
-        var(--grain-tex);
-      background-size: 100% 100%, 100% 100%, 210px 210px;
-      opacity: 0.42;
-      mix-blend-mode: multiply;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .section--paper > .container {
-      position: relative;
-      z-index: 2;
-    }
-
-    /* ARCHITECTURAL DARK TEXTURE GRID (40x40 masked + mineral grain) */
-    .hero-stage::after,
-    .section--dark::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(236, 230, 218, 0.028) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(236, 230, 218, 0.028) 1px, transparent 1px);
-      background-size: 40px 40px;
-      -webkit-mask-image: radial-gradient(ellipse 68% 60% at 32% 45%, #000 35%, transparent 100%);
-      mask-image: radial-gradient(ellipse 68% 60% at 32% 45%, #000 35%, transparent 100%);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .section--dark {
-      position: relative;
-      background-color: var(--bg-gallery);
+      padding-block: 60px;
+      background: transparent;
       color: var(--text);
-      overflow: hidden;
+      scroll-margin-top: 84px;
     }
 
-    .section--dark > .container {
+    .section--seamless > .container {
       position: relative;
       z-index: 2;
-    }
-
-    .section--dark::before {
-      -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 30%, transparent 100%);
-      mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 30%, transparent 100%);
-    }
-
-    .section--dark::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--grain-tex);
-      background-size: 200px 200px;
-      opacity: 0.075;
-      pointer-events: none;
-      z-index: 1;
     }
 
     @media (min-width: 1024px) {
       .section {
-        padding-block: 96px;
+        padding-block: 88px;
       }
     }
 
@@ -1288,16 +1247,14 @@
       white-space: nowrap;
     }
 
-    .section--paper .section-index {
-      color: var(--paper-muted);
-    }
-
-    /* 3. CURATED BARBER MENU BOARD (TEXTURED CHARCOAL ON LIMESTONE PAPER) */
+    /* 3. CURATED BARBER MENU BOARD (TRANSLUCENT MATTE CHARCOAL OVER MARBLE) */
     .service-board {
       position: relative;
-      background-color: #151412;
-      border: 1px solid rgba(28, 26, 23, 0.22);
-      box-shadow: 0 22px 54px rgba(28, 26, 23, 0.14);
+      background-color: rgba(17, 16, 14, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(236, 230, 218, 0.14);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(236, 230, 218, 0.05);
       padding: 28px 20px;
       color: var(--text);
       overflow: hidden;
@@ -1549,6 +1506,199 @@
       display: none;
     }
 
+    /* SCISSOR PAGE-CUT REVEAL FOR BARBERS (SILKY BI-DIRECTIONAL) */
+    .master-card::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px dashed rgba(236, 230, 218, 0.08);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 320ms var(--ease);
+    }
+
+    .master-card.is-cut-pending::after,
+    .master-card.is-cutting-close::after {
+      opacity: 1;
+    }
+
+    .master-card.is-cut-pending .master-card-trigger {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .master-card.is-cut-pending .master-photo img {
+      transform: scale(1.04);
+    }
+
+    .master-card.is-cutting-open .master-card-trigger {
+      animation: masterCardCutOpen 920ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    .master-card.is-cutting-open .master-photo img {
+      transition: transform 1040ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      transform: scale(1);
+    }
+
+    .master-card.is-cutting-close .master-card-trigger {
+      animation: masterCardCutClose 860ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    .master-card.is-cutting-close .master-photo img {
+      transition: transform 860ms cubic-bezier(0.32, 0.04, 0.22, 1);
+      transform: scale(1.04);
+    }
+
+    .master-card.is-cut-done .master-card-trigger {
+      clip-path: none;
+    }
+
+    .master-cut-overlay {
+      position: absolute;
+      inset: 14px;
+      z-index: 5;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .master-cut-edge {
+      position: absolute;
+      top: -8px;
+      bottom: -8px;
+      left: 0;
+      width: 100%;
+      opacity: 0;
+      transform: translate3d(0%, 0, 0);
+      will-change: transform, opacity;
+    }
+
+    .master-card.is-cutting-open .master-cut-edge {
+      animation: masterCutSweepOpen 920ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    .master-card.is-cutting-close .master-cut-edge {
+      animation: masterCutSweepClose 860ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    .master-cut-seam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      margin-left: -1px;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(236, 230, 218, 0.85) 14%,
+        rgba(212, 35, 46, 0.98) 44%,
+        rgba(236, 230, 218, 0.9) 76%,
+        transparent 100%
+      );
+      box-shadow: 0 0 12px rgba(212, 35, 46, 0.55), 0 0 4px rgba(244, 239, 228, 0.45);
+    }
+
+    .master-shears {
+      position: absolute;
+      top: 26%;
+      left: 0;
+      width: 42px;
+      height: 42px;
+      margin-left: -21px;
+      margin-top: -21px;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 6px rgba(212, 35, 46, 0.35));
+      transition: transform 240ms var(--ease);
+    }
+
+    .master-card.is-cutting-close .master-shears {
+      transform: scaleX(-1);
+    }
+
+    .shear-blade-top,
+    .shear-blade-bottom {
+      transform-box: view-box;
+      transform-origin: 23px 24px;
+    }
+
+    .master-card.is-cutting-open .shear-blade-top,
+    .master-card.is-cutting-close .shear-blade-top {
+      animation: shearSnipTop 360ms ease-in-out infinite;
+    }
+
+    .master-card.is-cutting-open .shear-blade-bottom,
+    .master-card.is-cutting-close .shear-blade-bottom {
+      animation: shearSnipBottom 360ms ease-in-out infinite;
+    }
+
+    @keyframes masterCardCutOpen {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0 0% 0 0);
+      }
+    }
+
+    @keyframes masterCardCutClose {
+      from {
+        clip-path: inset(0 0% 0 0);
+      }
+      to {
+        clip-path: inset(0 100% 0 0);
+      }
+    }
+
+    @keyframes masterCutSweepOpen {
+      0% {
+        transform: translate3d(0%, 0, 0);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(100%, 0, 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes masterCutSweepClose {
+      0% {
+        transform: translate3d(100%, 0, 0);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0%, 0, 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes shearSnipTop {
+      0%, 100% {
+        transform: rotate(-11deg);
+      }
+      50% {
+        transform: rotate(1.5deg);
+      }
+    }
+
+    @keyframes shearSnipBottom {
+      0%, 100% {
+        transform: rotate(11deg);
+      }
+      50% {
+        transform: rotate(-1.5deg);
+      }
+    }
+
     @media (pointer: fine) {
       .master-card::before {
         content: "";
@@ -1792,8 +1942,8 @@
 
     .look-frame {
       position: relative;
-      background-color: var(--paper-surface);
-      border: 1px solid var(--paper-border);
+      background-color: #191815;
+      border: 1px solid rgba(236, 230, 218, 0.14);
       overflow: hidden;
       aspect-ratio: 4 / 3;
       width: 100%;
@@ -1845,7 +1995,7 @@
     }
 
     .look-item:hover .look-frame {
-      border-color: var(--paper-ink);
+      border-color: rgba(236, 230, 218, 0.42);
     }
 
     .look-item:hover .look-frame::after {
@@ -1865,13 +2015,13 @@
       align-items: center;
       justify-content: space-between;
       font-size: 14px;
-      color: var(--paper-ink);
+      color: var(--text);
       font-weight: 600;
     }
 
     .look-caption span {
       font-family: var(--font-mono);
-      color: var(--paper-muted);
+      color: var(--muted);
       font-weight: 500;
       font-size: 12px;
     }
@@ -1917,11 +2067,11 @@
       }
     }
 
-    /* 6. ARCHITECTURAL CREST & DOTTED SCHEDULE FOOTER */
+    /* 6. SEAMLESS FOOTER */
     .contacts-section {
       position: relative;
-      background-color: #121110;
-      border-top: 1px solid var(--border);
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(16, 15, 13, 0) 0%, rgba(12, 11, 10, 0.36) 55%, rgba(10, 9, 8, 0.62) 100%);
       padding-block: 56px 40px;
       scroll-margin-top: 74px;
       overflow: hidden;
@@ -2010,8 +2160,8 @@
 
     @media (min-width: 1024px) {
       .footer-columns {
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr) auto;
-        gap: 36px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        gap: 44px;
       }
     }
 
@@ -2070,35 +2220,26 @@
       color: var(--accent);
     }
 
-    .footer-hours-list {
+    .footer-hours-stack {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      align-items: flex-start;
+      gap: 4px;
     }
 
-    .footer-hours-row {
-      display: flex;
-      align-items: baseline;
-      font-size: 13.5px;
-      line-height: 1.4;
+    .footer-hours-label {
+      font-size: 14px;
+      line-height: 1.5;
       color: #D2CEC4;
     }
 
-    .footer-hours-day {
-      white-space: nowrap;
-    }
-
-    .footer-hours-dots {
-      flex: 1 1 20px;
-      min-width: 16px;
-      margin: 0 10px;
-      border-bottom: 1px dotted rgba(242, 240, 236, 0.24);
-    }
-
-    .footer-hours-time {
-      white-space: nowrap;
-      font-weight: 600;
+    .footer-hours-value {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
       color: var(--text);
+      white-space: nowrap;
     }
 
     .footer-col--actions {
@@ -2543,12 +2684,6 @@
     }
 
     @media (min-width: 900px) {
-      .master-card[data-reveal].is-pending:nth-child(3n+2) {
-        transition-delay: 55ms;
-      }
-      .master-card[data-reveal].is-pending:nth-child(3n) {
-        transition-delay: 110ms;
-      }
       .look-item--b[data-reveal].is-pending {
         transition-delay: 75ms;
       }
@@ -2574,6 +2709,15 @@
         opacity: 1;
         transform: none;
       }
+      .master-card.is-cut-pending .master-card-trigger {
+        clip-path: none;
+      }
+      .master-card.is-cut-pending .master-photo img {
+        transform: none;
+      }
+      .master-cut-overlay {
+        display: none;
+      }
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
@@ -2582,6 +2726,96 @@
   </style>
 </head>
 <body>
+  <!-- CONTINUOUS DARK MARBLE & CRIMSON VEIN BACKDROP -->
+  <div class="site-backdrop" aria-hidden="true">
+    <svg class="marble-veins-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+      <!-- Left margin jagged Nero Marquina fissures, branches & mineral dust -->
+      <path d="M-40 20L-38 37L-25 55L-13 75L5 93L14 117L24 132L37 148L46 167L58 175L68 186L88 194L100 204L119 215L133 222L148 231L156 241L179 251L194 263L203 278L212 288L232 302L246 312L259 324L271 343L282 362L296 373L308 377L317 390L330 410L345 420" stroke="#ECE6DA" stroke-width="18" stroke-opacity="0.032"/>
+      <path d="M-40 20L-38 37L-25 55L-13 75L5 93L14 117L24 132L37 148L46 167L58 175L68 186L88 194L100 204L119 215L133 222L148 231L156 241L179 251L194 263L203 278L212 288L232 302L246 312L259 324L271 343L282 362L296 373L308 377L317 390L330 410L345 420" stroke="#ECE6DA" stroke-width="1.75" stroke-opacity="0.32"/>
+      <path d="M148 231L150 244L149 256L160 267L150 276L146 290L148 308L137 324L132 344L135 355L128 366L115 379" stroke="#ECE6DA" stroke-width="1.04" stroke-opacity="0.26"/>
+      <circle cx="144" cy="230" r="1.3" fill="#ECE6DA" fill-opacity="0.28"/>
+      <path d="M259 324L276 319L290 326L310 320L328 322L345 314L356 310L369 311L388 318" stroke="#D4232E" stroke-width="0.83" stroke-opacity="0.23"/>
+      <path d="M328 322L340 316L351 311L356 303L370 294L383 283" stroke="#D4232E" stroke-width="0.55" stroke-opacity="0.17"/>
+      <circle cx="259" cy="335" r="1.2" fill="#ECE6DA" fill-opacity="0.29"/>
+      <path d="M133 222L146 232L167 233L186 226L198 232L206 243L222 251L241 246" stroke="#D4232E" stroke-width="0.85" stroke-opacity="0.25"/>
+      <path d="M186 226L202 223L220 218L228 220L241 216L249 212L257 203" stroke="#D4232E" stroke-width="0.55" stroke-opacity="0.18"/>
+      <circle cx="148" cy="224" r="0.9" fill="#ECE6DA" fill-opacity="0.22"/>
+      <path d="M282 362L300 369L304 381L299 389L295 404L303 415L314 425L322 430L321 447L319 462L322 476" stroke="#ECE6DA" stroke-width="0.92" stroke-opacity="0.20"/>
+      <path d="M295 404L310 404L324 404L338 410L349 416L366 422" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.14"/>
+      <circle cx="274" cy="349" r="0.8" fill="#ECE6DA" fill-opacity="0.19"/>
+      <path d="M-30 325L-16 340L-10 351L7 366L5 388L15 402L18 415L33 426L46 439L59 458L73 470L86 479L103 496L115 504L129 514L141 519L159 525L178 534L191 545L205 556L215 576L226 588L237 596L248 612L257 619L275 625" stroke="#D4232E" stroke-width="12" stroke-opacity="0.036"/>
+      <path d="M-30 325L-16 340L-10 351L7 366L5 388L15 402L18 415L33 426L46 439L59 458L73 470L86 479L103 496L115 504L129 514L141 519L159 525L178 534L191 545L205 556L215 576L226 588L237 596L248 612L257 619L275 625" stroke="#D4232E" stroke-width="1.15" stroke-opacity="0.25"/>
+      <path d="M33 426L51 435L63 447L80 452L97 459L112 462L115 473L129 479L150 477L168 486L184 488L202 477" stroke="#D4232E" stroke-width="0.68" stroke-opacity="0.21"/>
+      <path d="M112 462L119 456L131 450L150 448L161 444L175 443L191 434" stroke="#D4232E" stroke-width="0.55" stroke-opacity="0.15"/>
+      <circle cx="16" cy="429" r="1.2" fill="#D4232E" fill-opacity="0.22"/>
+      <path d="M103 496L100 509L96 528L94 541L92 557L89 571L83 587L82 601L80 618L81 631L81 652L73 662L66 671L64 687L56 699" stroke="#ECE6DA" stroke-width="0.97" stroke-opacity="0.18"/>
+      <path d="M83 587L78 600L68 603L54 614L50 626" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.13"/>
+      <circle cx="107" cy="482" r="1.4" fill="#D4232E" fill-opacity="0.28"/>
+      <path d="M178 534L178 550L187 567L199 586L199 606L202 620L203 639" stroke="#ECE6DA" stroke-width="1.01" stroke-opacity="0.28"/>
+      <path d="M199 586L208 593L223 601L231 609L234 618L242 629L258 635" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.20"/>
+      <circle cx="177" cy="525" r="1.4" fill="#ECE6DA" fill-opacity="0.15"/>
+      <path d="M-35 535L-20 546L-13 556L-5 568L9 578L24 587L39 600L48 608L61 622L71 636L90 651L100 662L108 671L114 680L121 694L130 717L137 728L140 744L150 762L167 774L175 790L186 796L198 813L204 824L214 837L220 845L234 855L245 865L266 879L279 891L285 900L295 915" stroke="#ECE6DA" stroke-width="16" stroke-opacity="0.028"/>
+      <path d="M-35 535L-20 546L-13 556L-5 568L9 578L24 587L39 600L48 608L61 622L71 636L90 651L100 662L108 671L114 680L121 694L130 717L137 728L140 744L150 762L167 774L175 790L186 796L198 813L204 824L214 837L220 845L234 855L245 865L266 879L279 891L285 900L295 915" stroke="#ECE6DA" stroke-width="1.55" stroke-opacity="0.26"/>
+      <path d="M198 813L210 809L224 806L239 812L257 814L266 820L276 831L298 832L312 829L326 831L345 837L363 845L378 850L391 859L401 863" stroke="#ECE6DA" stroke-width="1.01" stroke-opacity="0.23"/>
+      <path d="M276 831L286 841L293 849L301 862L305 875L310 887" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.17"/>
+      <circle cx="199" cy="821" r="1.4" fill="#ECE6DA" fill-opacity="0.22"/>
+      <path d="M137 728L150 739L160 741L178 740L191 734L214 731L234 737L245 742L262 741L277 746L287 751L302 762" stroke="#ECE6DA" stroke-width="0.78" stroke-opacity="0.21"/>
+      <circle cx="130" cy="741" r="1.2" fill="#D4232E" fill-opacity="0.30"/>
+      <path d="M234 855L257 850L274 844L285 837L302 826L320 824L338 819L350 822L366 822L379 832L389 844" stroke="#D4232E" stroke-width="0.94" stroke-opacity="0.29"/>
+      <path d="M302 826L312 811L321 803L331 796L342 798L352 794" stroke="#D4232E" stroke-width="0.55" stroke-opacity="0.21"/>
+      <circle cx="225" cy="869" r="0.8" fill="#ECE6DA" fill-opacity="0.28"/>
+      <path d="M155 -25L166 -5L171 17L180 25L192 39L209 46L217 51L229 62L237 72L245 85L257 104L273 114L290 130L304 146L323 162L339 171L354 186L369 194L385 205" stroke="#ECE6DA" stroke-width="11" stroke-opacity="0.02"/>
+      <path d="M155 -25L166 -5L171 17L180 25L192 39L209 46L217 51L229 62L237 72L245 85L257 104L273 114L290 130L304 146L323 162L339 171L354 186L369 194L385 205" stroke="#ECE6DA" stroke-width="1.05" stroke-opacity="0.2"/>
+      <path d="M257 104L273 100L291 98L302 96L315 114L331 112L344 111" stroke="#ECE6DA" stroke-width="1.02" stroke-opacity="0.17"/>
+      <circle cx="253" cy="90" r="1.5" fill="#D4232E" fill-opacity="0.20"/>
+      <path d="M217 51L216 74L216 85L213 98L215 118L209 135L215 154L220 168" stroke="#D4232E" stroke-width="0.96" stroke-opacity="0.25"/>
+      <circle cx="234" cy="35" r="1.2" fill="#ECE6DA" fill-opacity="0.17"/>
+
+      <!-- Right margin obsidian & subtle crimson mineral fissures -->
+      <path d="M1480 35L1483 47L1475 65L1459 81L1453 93L1436 99L1424 122L1406 130L1394 134L1377 139L1363 145L1352 154L1343 162L1331 171L1316 187L1308 205L1300 211L1284 222L1279 234L1268 246L1252 249L1241 259L1229 273L1220 281L1206 291L1190 303L1182 314L1166 332L1150 341L1141 347L1128 361L1119 376L1117 386L1106 395L1099 413L1092 425L1085 435" stroke="#ECE6DA" stroke-width="18" stroke-opacity="0.032"/>
+      <path d="M1480 35L1483 47L1475 65L1459 81L1453 93L1436 99L1424 122L1406 130L1394 134L1377 139L1363 145L1352 154L1343 162L1331 171L1316 187L1308 205L1300 211L1284 222L1279 234L1268 246L1252 249L1241 259L1229 273L1220 281L1206 291L1190 303L1182 314L1166 332L1150 341L1141 347L1128 361L1119 376L1117 386L1106 395L1099 413L1092 425L1085 435" stroke="#ECE6DA" stroke-width="1.8" stroke-opacity="0.32"/>
+      <path d="M1331 171L1329 185L1326 197L1318 212L1317 229L1318 241L1316 254L1310 269L1297 284L1298 304L1297 320L1296 333L1300 347L1300 357L1297 372" stroke="#ECE6DA" stroke-width="1.01" stroke-opacity="0.23"/>
+      <path d="M1316 254L1302 263L1291 269L1279 284L1264 292L1255 301L1248 305" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.17"/>
+      <circle cx="1329" cy="175" r="0.9" fill="#ECE6DA" fill-opacity="0.21"/>
+      <path d="M1406 130L1390 122L1375 114L1355 116L1344 119L1331 118L1317 113L1301 116L1281 105L1266 99L1261 90L1248 82" stroke="#D4232E" stroke-width="0.76" stroke-opacity="0.28"/>
+      <circle cx="1395" cy="148" r="0.8" fill="#ECE6DA" fill-opacity="0.23"/>
+      <path d="M1268 246L1250 244L1239 245L1225 249L1205 259L1186 266L1165 261L1148 253L1138 245L1119 244" stroke="#ECE6DA" stroke-width="0.85" stroke-opacity="0.28"/>
+      <path d="M1205 259L1200 268L1191 278L1175 288L1162 298L1155 305" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.20"/>
+      <circle cx="1279" cy="236" r="0.8" fill="#ECE6DA" fill-opacity="0.19"/>
+      <path d="M1241 259L1238 279L1231 293L1224 306L1210 311L1211 329L1217 345L1207 360L1206 379L1203 391" stroke="#ECE6DA" stroke-width="0.72" stroke-opacity="0.25"/>
+      <path d="M1210 311L1217 327L1223 340L1229 347L1238 361L1249 373" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.18"/>
+      <circle cx="1245" cy="247" r="1.3" fill="#ECE6DA" fill-opacity="0.26"/>
+      <path d="M1235 -25L1226 -6L1222 15L1206 34L1189 43L1178 64L1166 72L1159 83L1145 93L1128 110L1115 125L1109 139L1088 152L1083 169L1069 187L1063 204L1060 221L1058 241L1055 252L1045 265" stroke="#D4232E" stroke-width="12" stroke-opacity="0.036"/>
+      <path d="M1235 -25L1226 -6L1222 15L1206 34L1189 43L1178 64L1166 72L1159 83L1145 93L1128 110L1115 125L1109 139L1088 152L1083 169L1069 187L1063 204L1060 221L1058 241L1055 252L1045 265" stroke="#D4232E" stroke-width="1.15" stroke-opacity="0.26"/>
+      <path d="M1115 125L1122 137L1126 151L1127 166L1134 177L1132 193L1134 202L1132 221L1133 236L1127 248L1121 261L1122 285L1117 295L1103 301L1098 322" stroke="#ECE6DA" stroke-width="0.78" stroke-opacity="0.20"/>
+      <circle cx="1112" cy="143" r="1.4" fill="#ECE6DA" fill-opacity="0.21"/>
+      <path d="M1069 187L1051 174L1037 170L1016 171L996 160L978 153L964 159L951 157L932 164L917 159L901 166" stroke="#ECE6DA" stroke-width="0.97" stroke-opacity="0.20"/>
+      <circle cx="1053" cy="173" r="0.7" fill="#ECE6DA" fill-opacity="0.19"/>
+      <path d="M1159 83L1164 100L1173 116L1175 131L1165 139L1171 155L1174 172L1172 187L1174 209L1169 230" stroke="#ECE6DA" stroke-width="0.92" stroke-opacity="0.20"/>
+      <path d="M1165 139L1165 153L1157 170L1147 185L1138 196L1123 205" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.14"/>
+      <circle cx="1168" cy="78" r="1.3" fill="#D4232E" fill-opacity="0.17"/>
+      <path d="M1470 445L1456 466L1443 481L1438 496L1430 507L1424 519L1411 532L1399 545L1389 552L1371 570L1353 583L1343 596L1334 607L1322 613L1316 626L1304 634L1291 649L1274 666L1259 677L1246 678L1235 688L1224 692L1217 704L1214 716L1205 726L1201 748L1192 764L1177 778L1171 790L1164 806L1166 821L1158 838L1146 859L1132 873L1120 888L1115 900" stroke="#ECE6DA" stroke-width="17" stroke-opacity="0.03"/>
+      <path d="M1470 445L1456 466L1443 481L1438 496L1430 507L1424 519L1411 532L1399 545L1389 552L1371 570L1353 583L1343 596L1334 607L1322 613L1316 626L1304 634L1291 649L1274 666L1259 677L1246 678L1235 688L1224 692L1217 704L1214 716L1205 726L1201 748L1192 764L1177 778L1171 790L1164 806L1166 821L1158 838L1146 859L1132 873L1120 888L1115 900" stroke="#ECE6DA" stroke-width="1.65" stroke-opacity="0.28"/>
+      <path d="M1322 613L1310 622L1287 619L1270 621L1254 624L1239 624L1228 624L1216 630L1203 623L1189 625L1169 625" stroke="#D4232E" stroke-width="0.88" stroke-opacity="0.23"/>
+      <circle cx="1315" cy="619" r="0.7" fill="#D4232E" fill-opacity="0.16"/>
+      <path d="M1259 677L1243 685L1232 684L1213 676L1200 675L1181 667L1159 676L1141 670L1122 672" stroke="#ECE6DA" stroke-width="1.01" stroke-opacity="0.27"/>
+      <path d="M1200 675L1195 664L1188 649L1177 635L1164 627L1156 621L1145 611" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.19"/>
+      <circle cx="1270" cy="696" r="1.2" fill="#ECE6DA" fill-opacity="0.23"/>
+      <path d="M1246 678L1255 693L1267 708L1274 725L1270 738L1266 751L1269 767L1268 783L1272 795L1272 807L1285 826" stroke="#D4232E" stroke-width="1.02" stroke-opacity="0.32"/>
+      <circle cx="1235" cy="671" r="1.5" fill="#D4232E" fill-opacity="0.30"/>
+      <path d="M1201 748L1211 754L1219 768L1202 783L1191 802L1187 813L1188 828" stroke="#D4232E" stroke-width="0.82" stroke-opacity="0.23"/>
+      <path d="M1202 783L1209 792L1207 808L1210 820L1225 832" stroke="#D4232E" stroke-width="0.55" stroke-opacity="0.17"/>
+      <circle cx="1215" cy="737" r="0.8" fill="#D4232E" fill-opacity="0.28"/>
+      <path d="M1485 650L1474 664L1468 674L1459 683L1447 689L1436 700L1427 714L1420 731L1412 740L1404 752L1391 769L1371 785L1364 801L1351 823L1339 839L1323 851L1308 861L1299 878L1277 890L1264 905L1254 909L1240 917L1215 920" stroke="#D4232E" stroke-width="11" stroke-opacity="0.026"/>
+      <path d="M1485 650L1474 664L1468 674L1459 683L1447 689L1436 700L1427 714L1420 731L1412 740L1404 752L1391 769L1371 785L1364 801L1351 823L1339 839L1323 851L1308 861L1299 878L1277 890L1264 905L1254 909L1240 917L1215 920" stroke="#D4232E" stroke-width="1.05" stroke-opacity="0.22"/>
+      <path d="M1351 823L1341 831L1322 831L1305 832L1293 823L1284 830L1269 827L1256 840L1260 852" stroke="#ECE6DA" stroke-width="0.81" stroke-opacity="0.24"/>
+      <path d="M1293 823L1285 837L1275 844L1270 850L1264 861L1257 865L1246 875L1236 881" stroke="#ECE6DA" stroke-width="0.55" stroke-opacity="0.17"/>
+      <circle cx="1356" cy="836" r="1.5" fill="#ECE6DA" fill-opacity="0.16"/>
+      <path d="M1264 905L1251 899L1244 888L1222 894L1206 888L1191 876L1178 879L1165 870" stroke="#D4232E" stroke-width="1.00" stroke-opacity="0.22"/>
+      <circle cx="1255" cy="907" r="0.9" fill="#ECE6DA" fill-opacity="0.30"/>
+    </svg>
+  </div>
+
   <!-- SIGNATURE STROKE INTRO CURTAIN -->
   <div class="intro-curtain" id="intro-curtain" aria-hidden="true">
     <svg class="intro-svg" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg">
@@ -2761,8 +2995,8 @@
       </div>
     </section>
 
-    <!-- 3. PRICE LIST (WARM BONE PAPER) -->
-    <section class="section section--paper" id="services">
+    <!-- 3. PRICE LIST (SEAMLESS OVER MARBLE) -->
+    <section class="section section--seamless" id="services">
       <div class="container">
         <div class="section-head" data-reveal>
           <h2 class="section-title">Услуги и цены</h2>
@@ -2779,8 +3013,8 @@
       </div>
     </section>
 
-    <!-- 4. MASTERS TEAM (DARK GALLERY) -->
-    <section class="section section--dark" id="masters">
+    <!-- 4. MASTERS TEAM (SEAMLESS OVER MARBLE) -->
+    <section class="section section--seamless" id="masters">
       <div class="container">
         <div class="section-head" data-reveal>
           <h2 class="section-title">Мастера</h2>
@@ -2795,15 +3029,15 @@
         </div>
 
         <div class="masters-grid" id="masters-grid">
-          <article class="master-card" data-reveal data-master-id="marina" data-specialties="all texture">
+          <article class="master-card" data-master-cut data-master-id="marina" data-specialties="all texture">
             <button type="button" class="master-card-trigger" data-open-master="marina">
               <div class="master-photo">
                 <span class="master-index">01 / 06</span>
                 <img
                   src="img/master-marina.webp"
                   alt="Марина — Арт-директор MMC Барбершоп"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 >
                 <span class="master-inspect-cta" aria-hidden="true">Открыть профиль →</span>
               </div>
@@ -2820,15 +3054,15 @@
             </button>
           </article>
 
-          <article class="master-card" data-reveal data-master-id="irina" data-specialties="all beard texture">
+          <article class="master-card" data-master-cut data-master-id="irina" data-specialties="all beard texture">
             <button type="button" class="master-card-trigger" data-open-master="irina">
               <div class="master-photo">
                 <span class="master-index">02 / 06</span>
                 <img
                   src="img/master-irina.webp"
                   alt="Ирина — Барбер-эксперт MMC Барбершоп"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 >
                 <span class="master-inspect-cta" aria-hidden="true">Открыть профиль →</span>
               </div>
@@ -2845,15 +3079,15 @@
             </button>
           </article>
 
-          <article class="master-card" data-reveal data-master-id="victoria" data-specialties="all fade beard">
+          <article class="master-card" data-master-cut data-master-id="victoria" data-specialties="all fade beard">
             <button type="button" class="master-card-trigger" data-open-master="victoria">
               <div class="master-photo">
                 <span class="master-index">03 / 06</span>
                 <img
                   src="img/master-victoria.webp"
                   alt="Виктория — Старший барбер MMC Барбершоп"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 >
                 <span class="master-inspect-cta" aria-hidden="true">Открыть профиль →</span>
               </div>
@@ -2871,15 +3105,15 @@
           </article>
 
           <!-- TODO: при необходимости уточнить ставку, категорию и отзывы для новых мастеров -->
-          <article class="master-card" data-reveal data-master-id="ivan" data-specialties="all fade beard">
+          <article class="master-card" data-master-cut data-master-id="ivan" data-specialties="all fade beard">
             <button type="button" class="master-card-trigger" data-open-master="ivan">
               <div class="master-photo">
                 <span class="master-index">04 / 06</span>
                 <img
                   src="img/master-ivan.webp"
                   alt="Иван — барбер MMC Барбершоп"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 >
                 <span class="master-inspect-cta" aria-hidden="true">Открыть профиль →</span>
               </div>
@@ -2894,15 +3128,15 @@
             </button>
           </article>
 
-          <article class="master-card" data-reveal data-master-id="alexander" data-specialties="all beard texture">
+          <article class="master-card" data-master-cut data-master-id="alexander" data-specialties="all beard texture">
             <button type="button" class="master-card-trigger" data-open-master="alexander">
               <div class="master-photo">
                 <span class="master-index">05 / 06</span>
                 <img
                   src="img/master-alexander.webp"
                   alt="Александр — барбер MMC Барбершоп"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 >
                 <span class="master-inspect-cta" aria-hidden="true">Открыть профиль →</span>
               </div>
@@ -2917,15 +3151,15 @@
             </button>
           </article>
 
-          <article class="master-card" data-reveal data-master-id="emanuil" data-specialties="all fade texture">
+          <article class="master-card" data-master-cut data-master-id="emanuil" data-specialties="all fade texture">
             <button type="button" class="master-card-trigger" data-open-master="emanuil">
               <div class="master-photo">
                 <span class="master-index">06 / 06</span>
                 <img
                   src="img/master-emanuil.webp"
                   alt="Эмануил — барбер MMC Барбершоп"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                 >
                 <span class="master-inspect-cta" aria-hidden="true">Открыть профиль →</span>
               </div>
@@ -2957,8 +3191,8 @@
       </div>
     </section>
 
-    <!-- 5. LOOKBOOK (WARM BONE PAPER) -->
-    <section class="section section--paper" id="gallery">
+    <!-- 5. LOOKBOOK (SEAMLESS OVER MARBLE) -->
+    <section class="section section--seamless" id="gallery">
       <div class="container">
         <div class="section-head" data-reveal>
           <h2 class="section-title">Работы и пространство</h2>
@@ -3059,8 +3293,8 @@
       </div>
     </section>
 
-    <!-- 6. ARCHITECTURAL CREST & DOTTED SCHEDULE FOOTER -->
-    <footer class="contacts-section section--dark" id="contacts">
+    <!-- 6. SEAMLESS FOOTER -->
+    <footer class="contacts-section" id="contacts">
       <div class="container">
         <div class="footer-shell" data-reveal>
           <div class="footer-crest-wrap">
@@ -3111,12 +3345,9 @@
 
               <div>
                 <h3 class="footer-col-kicker">Часы работы</h3>
-                <div class="footer-hours-list tabular">
-                  <div class="footer-hours-row">
-                    <span class="footer-hours-day">Работаем ежедневно</span>
-                    <span class="footer-hours-dots" aria-hidden="true"></span>
-                    <span class="footer-hours-time">с 10:00 до 20:00</span>
-                  </div>
+                <div class="footer-hours-stack tabular">
+                  <span class="footer-hours-label">Работаем ежедневно</span>
+                  <span class="footer-hours-value">с 10:00 до 20:00</span>
                 </div>
               </div>
 
@@ -3550,9 +3781,205 @@
         });
       }
 
-      // Masters specialty filter
+      // Masters specialty filter & Bi-directional Scissor page-cut reveal
       const filterButtons = document.querySelectorAll('[data-master-filter]');
-      const masterCards = document.querySelectorAll('.master-card');
+      const masterCards = Array.prototype.slice.call(document.querySelectorAll('.master-card'));
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let nextOpenSlot = 0;
+      let nextCloseSlot = 0;
+      let lastScrollY = window.scrollY || 0;
+      let activeScrollDir = 'down';
+
+      const SHEARS_SVG_MARKUP =
+        '<div class="master-cut-edge">' +
+          '<span class="master-cut-seam"></span>' +
+          '<svg class="master-shears" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<g class="shear-blade-top">' +
+              '<path d="M21 25L45 20.5C46 20.3 46.5 21.5 45.6 22.3L23 26.5Z" fill="#EFEAE0"/>' +
+              '<path d="M22 25.5L13.5 31.5" stroke="#C8C1B4" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<circle cx="9.5" cy="33.5" r="4.6" stroke="#EFEAE0" stroke-width="2.1"/>' +
+            '</g>' +
+            '<g class="shear-blade-bottom">' +
+              '<path d="M21 23L45.6 25.7C46.5 26.5 46 27.7 45 27.5L23 21.5Z" fill="#DCD4C6"/>' +
+              '<path d="M22 22.5L13.5 16.5" stroke="#B6AEA0" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<circle cx="9.5" cy="14.5" r="4.6" stroke="#DCD4C6" stroke-width="2.1"/>' +
+              '<path d="M5.2 13.5L2.2 12.2" stroke="#B6AEA0" stroke-width="1.6" stroke-linecap="round"/>' +
+            '</g>' +
+            '<circle cx="23" cy="24" r="2.2" fill="#D4232E" stroke="#141311" stroke-width="0.9"/>' +
+          '</svg>' +
+        '</div>';
+
+      function clearCardTimers(card) {
+        if (card._cutTimer) {
+          window.clearTimeout(card._cutTimer);
+          card._cutTimer = null;
+        }
+        if (card._finishTimer) {
+          window.clearTimeout(card._finishTimer);
+          card._finishTimer = null;
+        }
+      }
+
+      function ensureCutOverlay(card) {
+        if (card.querySelector('.master-cut-overlay')) return;
+        const overlay = document.createElement('div');
+        overlay.className = 'master-cut-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.innerHTML = SHEARS_SVG_MARKUP;
+        card.appendChild(overlay);
+      }
+
+      function finishMasterOpenImmediate(card) {
+        clearCardTimers(card);
+        card.dataset.cutTarget = 'open';
+        card.dataset.cutState = 'open';
+        card.classList.remove('is-cut-pending', 'is-cutting-open', 'is-cutting-close');
+        card.classList.add('is-cut-done');
+      }
+
+      function finishMasterCloseImmediate(card) {
+        clearCardTimers(card);
+        card.dataset.cutTarget = 'closed';
+        card.dataset.cutState = 'closed';
+        card.classList.remove('is-cut-done', 'is-cutting-open', 'is-cutting-close');
+        card.classList.add('is-cut-pending');
+      }
+
+      function startMasterOpen(card) {
+        if (!card || card.dataset.cutState === 'open' || card.dataset.cutState === 'opening') return;
+        ensureCutOverlay(card);
+        clearCardTimers(card);
+        card.dataset.cutState = 'opening';
+        card.classList.remove('is-cut-pending', 'is-cut-done', 'is-cutting-close', 'is-cutting-open');
+        void card.offsetWidth;
+        card.classList.add('is-cutting-open');
+        card._finishTimer = window.setTimeout(function () {
+          if (card.dataset.cutState === 'opening') {
+            finishMasterOpenImmediate(card);
+          }
+        }, 950);
+      }
+
+      function startMasterClose(card) {
+        if (!card || card.dataset.cutState === 'closed' || card.dataset.cutState === 'closing') return;
+        ensureCutOverlay(card);
+        clearCardTimers(card);
+        card.dataset.cutState = 'closing';
+        card.classList.remove('is-cut-pending', 'is-cut-done', 'is-cutting-open', 'is-cutting-close');
+        void card.offsetWidth;
+        card.classList.add('is-cutting-close');
+        card._finishTimer = window.setTimeout(function () {
+          if (card.dataset.cutState === 'closing') {
+            finishMasterCloseImmediate(card);
+          }
+        }, 890);
+      }
+
+      function updateMasterScrollCuts(direction) {
+        if (prefersReducedMotion || !masterCards.length) return;
+        const vh = window.innerHeight;
+        const now = performance.now();
+        const dir = direction || activeScrollDir;
+        const toOpen = [];
+        const toClose = [];
+
+        masterCards.forEach(function (card) {
+          if (card.classList.contains('is-filtered-out')) return;
+          const rect = card.getBoundingClientRect();
+          const target = card.dataset.cutTarget || 'closed';
+
+          if (dir === 'down' || dir === 'init') {
+            if (rect.bottom < -40) {
+              if (target !== 'open') finishMasterOpenImmediate(card);
+              return;
+            }
+            if (rect.top <= vh * 0.84 && target !== 'open') {
+              toOpen.push(card);
+            }
+          } else if (dir === 'up') {
+            if (rect.top > vh + 40) {
+              if (target !== 'closed') finishMasterCloseImmediate(card);
+              return;
+            }
+            if (rect.top > vh * 0.54) {
+              if (target !== 'closed') {
+                toClose.push(card);
+              }
+            } else if (rect.bottom > 60 && target !== 'open') {
+              toOpen.push(card);
+            }
+          }
+        });
+
+        if (toOpen.length) {
+          nextCloseSlot = 0;
+          let cursorTime = Math.max(now + 30, nextOpenSlot);
+          toOpen.forEach(function (card) {
+            clearCardTimers(card);
+            card.dataset.cutTarget = 'open';
+            const delay = Math.max(0, cursorTime - now);
+            card._cutTimer = window.setTimeout(function () {
+              if (!card.classList.contains('is-filtered-out') && card.dataset.cutTarget === 'open') {
+                startMasterOpen(card);
+              }
+            }, delay);
+            cursorTime += 320;
+          });
+          nextOpenSlot = cursorTime + 200;
+        }
+
+        if (toClose.length) {
+          nextOpenSlot = 0;
+          let cursorTime = Math.max(now + 30, nextCloseSlot);
+          toClose.reverse().forEach(function (card) {
+            clearCardTimers(card);
+            card.dataset.cutTarget = 'closed';
+            const delay = Math.max(0, cursorTime - now);
+            card._cutTimer = window.setTimeout(function () {
+              if (!card.classList.contains('is-filtered-out') && card.dataset.cutTarget === 'closed') {
+                startMasterClose(card);
+              }
+            }, delay);
+            cursorTime += 320;
+          });
+          nextCloseSlot = cursorTime + 180;
+        }
+      }
+
+      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        masterCards.forEach(function (card) {
+          ensureCutOverlay(card);
+          const portrait = card.querySelector('.master-photo img');
+          if (portrait && typeof portrait.decode === 'function') {
+            portrait.decode().catch(function () {});
+          }
+          const rect = card.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.90) {
+            finishMasterCloseImmediate(card);
+          } else {
+            finishMasterOpenImmediate(card);
+          }
+        });
+
+        const masterCutObserver = new IntersectionObserver(function (entries) {
+          let changed = false;
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting || entry.boundingClientRect.top > window.innerHeight * 0.54) {
+              changed = true;
+            }
+          });
+          if (changed) {
+            updateMasterScrollCuts(activeScrollDir);
+          }
+        }, { threshold: [0, 0.15, 0.35] });
+
+        masterCards.forEach(function (card) {
+          masterCutObserver.observe(card);
+        });
+      } else {
+        masterCards.forEach(finishMasterOpenImmediate);
+      }
+
       filterButtons.forEach(function (btn) {
         btn.addEventListener('click', function () {
           const filter = btn.getAttribute('data-master-filter') || 'all';
@@ -3563,11 +3990,10 @@
             const specs = (card.getAttribute('data-specialties') || '').split(' ');
             const match = filter === 'all' || specs.indexOf(filter) !== -1;
             card.classList.toggle('is-filtered-out', !match);
-            if (match && card.classList.contains('is-pending')) {
-              card.classList.remove('is-pending');
-              card.classList.add('is-visible');
-            }
           });
+          nextOpenSlot = 0;
+          nextCloseSlot = 0;
+          updateMasterScrollCuts('down');
         });
       });
 
@@ -3589,7 +4015,7 @@
           }, 520);
         }
 
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (prefersReducedMotion) {
           curtainDismissed = true;
           introCurtain.classList.add('is-leaving', 'is-done');
         } else {
@@ -3617,12 +4043,17 @@
       const progressBar = document.getElementById('scroll-progress');
       const heroParallax = document.getElementById('hero-parallax');
       const siteHeader = document.getElementById('site-header');
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reducedMotion = prefersReducedMotion;
       let progressTicking = false;
 
       function updateScrollVisuals() {
         progressTicking = false;
         const scrollY = window.scrollY || 0;
+        const delta = scrollY - lastScrollY;
+        if (Math.abs(delta) >= 3) {
+          activeScrollDir = delta > 0 ? 'down' : 'up';
+          lastScrollY = scrollY;
+        }
         if (siteHeader) {
           siteHeader.classList.toggle('is-scrolled', scrollY > 36);
         }
@@ -3635,6 +4066,7 @@
           const shift = Math.min(18, Math.max(-18, scrollY * 0.045));
           heroParallax.style.transform = 'translate3d(0, ' + shift.toFixed(1) + 'px, 0)';
         }
+        updateMasterScrollCuts(activeScrollDir);
       }
 
       window.addEventListener('scroll', function () {
@@ -3643,12 +4075,14 @@
           window.requestAnimationFrame(updateScrollVisuals);
         }
       }, { passive: true });
-      window.addEventListener('resize', updateScrollVisuals, { passive: true });
+      window.addEventListener('resize', function () {
+        updateScrollVisuals();
+      }, { passive: true });
       updateScrollVisuals();
 
       // Below-the-fold scroll reveals
       const revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
-      if (revealEls.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (revealEls.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
         const thresholdY = window.innerHeight * 0.96;
         revealEls.forEach(function (el) {
           const rect = el.getBoundingClientRect();
