@@ -201,6 +201,10 @@
       background-color: var(--bg);
       color: var(--text);
       font-size: 16px;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
@@ -209,6 +213,8 @@
 
     body {
       margin: 0;
+      width: 100%;
+      max-width: 100%;
       background-color: #11100E;
       color: var(--text);
       font-family: var(--font-sans);
@@ -217,17 +223,28 @@
       line-height: 1.5;
       letter-spacing: -0.005em;
       overflow-x: hidden;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      touch-action: pan-y pinch-zoom;
     }
 
     main {
       position: relative;
       z-index: 1;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /* CONTINUOUS SEAMLESS DARK MARBLE CANVAS */
     .site-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
@@ -430,6 +447,8 @@
       top: 0;
       left: 0;
       right: 0;
+      width: 100%;
+      max-width: 100%;
       z-index: 40;
       display: flex;
       justify-content: center;
@@ -448,6 +467,8 @@
       pointer-events: auto;
       position: relative;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: var(--header-top-h);
       padding-inline: 16px;
       display: grid;
@@ -1200,6 +1221,8 @@
       background: transparent;
       color: var(--text);
       scroll-margin-top: 84px;
+      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .section--seamless > .container {
@@ -1497,6 +1520,8 @@
       margin: -14px;
       border: 1px solid transparent;
       background: transparent;
+      overflow: hidden;
+      overflow: clip;
       --mx: 50%;
       --my: 30%;
       transition: border-color 240ms var(--ease), background-color 240ms var(--ease);
@@ -1611,6 +1636,23 @@
 
     .master-card.is-cutting-close .master-shears {
       transform: scaleX(-1);
+    }
+
+    @media (max-width: 559px) {
+      .master-card {
+        padding: 0;
+        margin: 0;
+      }
+      .master-card::after,
+      .master-cut-overlay {
+        inset: 0;
+      }
+      .master-shears {
+        width: 34px;
+        height: 34px;
+        margin-left: -17px;
+        margin-top: -17px;
+      }
     }
 
     .shear-blade-top,
@@ -4048,9 +4090,9 @@
 
       function updateScrollVisuals() {
         progressTicking = false;
-        const scrollY = window.scrollY || 0;
+        const scrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
         const delta = scrollY - lastScrollY;
-        if (Math.abs(delta) >= 3) {
+        if (Math.abs(delta) >= 8) {
           activeScrollDir = delta > 0 ? 'down' : 'up';
           lastScrollY = scrollY;
         }
