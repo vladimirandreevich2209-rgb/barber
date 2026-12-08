@@ -5215,7 +5215,10 @@
       }
 
       function syncFromServer() {
-        if (typeof window.fetch !== 'function') return;
+        const host = window.location.hostname || '';
+        if (window.location.protocol === 'file:' || host.endsWith('.github.io') || typeof window.fetch !== 'function') {
+          return;
+        }
         window.fetch('api/content', {
           method: 'GET',
           headers: { 'Accept': 'application/json' },

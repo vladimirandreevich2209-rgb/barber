@@ -1089,6 +1089,8 @@
       let authToken = null;
       let authSource = 'unclaimed';
       let isSetupMode = false;
+      let isStaticDemoMode = false;
+      const DEMO_AUTH_KEY = 'mmc_admin_demo_auth_v1';
 
       let db = store.getDefaultData();
       let activeTab = 'masters';
@@ -1184,8 +1186,133 @@
         return window.fetch(url, opts);
       }
 
+      function randomSaltHex() {
+        const bytes = new Uint8Array(12);
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < bytes.length; i += 1) {
+            bytes[i] = Math.floor(Math.random() * 256);
+          }
+        }
+        return Array.prototype.map.call(bytes, function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+      }
+
+      async function sha256Hex(text) {
+        const data = new TextEncoder().encode(String(text || ''));
+        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
+          const buf = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return b.toString(16).padStart(2, '0');
+          }).join('');
+        }
+        // Lightweight synchronous fallback for non-HTTPS static previews
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const rotr = function (n, x) { return (x >>> n) | (x << (32 - n)); };
+        const msg = Array.prototype.slice.call(data);
+        const bitLen = msg.length * 8;
+        msg.push(0x80);
+        while ((msg.length % 64) !== 56) msg.push(0);
+        for (let i = 7; i >= 0; i -= 1) msg.push((bitLen / Math.pow(2, i * 8)) & 0xff);
+        const w = new Array(64);
+        for (let off = 0; off < msg.length; off += 64) {
+          for (let i = 0; i < 16; i += 1) {
+            w[i] = ((msg[off + i * 4] << 24) | (msg[off + i * 4 + 1] << 16) | (msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3]) >>> 0;
+          }
+          for (let i = 16; i < 64; i += 1) {
+            const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+          let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          for (let i = 0; i < 64; i += 1) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ ((~e) & g);
+            const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+        }
+        return H.map(function (v) { return v.toString(16).padStart(8, '0'); }).join('');
+      }
+
+      function timingSafeEqualStr(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i += 1) {
+          diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        }
+        return diff === 0;
+      }
+
+      function readDemoAuthRecord() {
+        try {
+          const raw = window.localStorage.getItem(DEMO_AUTH_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.username === 'string' && typeof parsed.salt === 'string' && typeof parsed.hash === 'string') {
+            return parsed;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function writeDemoAuthRecord(record) {
+        try {
+          window.localStorage.setItem(DEMO_AUTH_KEY, JSON.stringify(record));
+        } catch (_) {}
+      }
+
+      function clearDemoAuthRecord() {
+        try {
+          window.localStorage.removeItem(DEMO_AUTH_KEY);
+        } catch (_) {}
+      }
+
+      async function claimDemoCredentials(username, password) {
+        const cleanUser = String(username || '').trim();
+        const salt = randomSaltHex();
+        const hash = await sha256Hex(salt + ':' + cleanUser.toLowerCase() + ':' + String(password || ''));
+        writeDemoAuthRecord({ username: cleanUser, salt: salt, hash: hash });
+      }
+
+      async function verifyDemoCredentials(username, password) {
+        const rec = readDemoAuthRecord();
+        if (!rec) return false;
+        const cleanUser = String(username || '').trim().toLowerCase();
+        if (!timingSafeEqualStr(cleanUser, String(rec.username).toLowerCase())) {
+          return false;
+        }
+        const candidate = await sha256Hex(rec.salt + ':' + cleanUser + ':' + String(password || ''));
+        return timingSafeEqualStr(candidate, rec.hash);
+      }
+
       async function pushDbToServer(toastText) {
         if (!authToken) return false;
+        if (isStaticDemoMode) {
+          db = store.saveData(db);
+          saveStatusEl.classList.remove('is-error');
+          saveStatusEl.textContent = 'Демо · сохранено в браузере · ' + formatTimeStamp();
+          updateCounts();
+          if (toastText) showToast(toastText, false);
+          return true;
+        }
         try {
           const res = await apiFetch('api/admin/content', {
             method: 'PUT',
@@ -2196,11 +2323,16 @@
 
       function renderSecurityTab() {
         const isEnv = authSource === 'env';
+        const isDemo = authSource === 'static-demo';
         contentEl.innerHTML =
           '<div class="section-header">' +
             '<div>' +
               '<h1 class="section-title">Безопасность и доступ</h1>' +
-              '<p class="section-subtitle">Управление паролем для входа в скрытую админ-панель.</p>' +
+              '<p class="section-subtitle">' +
+                (isDemo
+                  ? 'Статический демо-режим (GitHub Pages): данные сохраняются локально в вашем браузере.'
+                  : 'Управление паролем для входа в скрытую админ-панель.') +
+              '</p>' +
             '</div>' +
           '</div>' +
           '<div class="panel" style="max-width:540px;">' +
@@ -2221,9 +2353,20 @@
                     '<label class="field-label" for="sec-new-pass-2">Повторите новый пароль</label>' +
                     '<input id="sec-new-pass-2" class="input" type="password" autocomplete="new-password" minlength="4" maxlength="128" required>' +
                   '</div>' +
-                  '<div><button type="submit" class="btn btn--primary">Обновить пароль</button></div>' +
+                  '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+                    '<button type="submit" class="btn btn--primary">Обновить пароль</button>' +
+                    (isDemo ? '<button type="button" class="btn btn--danger" id="reset-demo-auth-btn">Сбросить демо-доступ</button>' : '') +
+                  '</div>' +
                 '</form>') +
           '</div>';
+
+        const resetDemoBtn = document.getElementById('reset-demo-auth-btn');
+        if (resetDemoBtn) {
+          resetDemoBtn.addEventListener('click', function () {
+            clearDemoAuthRecord();
+            lockToAuthGate('');
+          });
+        }
 
         const changeForm = document.getElementById('change-password-form');
         if (changeForm) {
@@ -2234,6 +2377,17 @@
             const next2 = document.getElementById('sec-new-pass-2').value;
             if (next1 !== next2) {
               showToast('Новые пароли не совпадают.', true);
+              return;
+            }
+            if (isDemo) {
+              const rec = readDemoAuthRecord();
+              if (!rec || !(await verifyDemoCredentials(rec.username, cur))) {
+                showToast('Текущий пароль указан неверно.', true);
+                return;
+              }
+              await claimDemoCredentials(rec.username, next1);
+              changeForm.reset();
+              showToast('Демо-пароль обновлён в этом браузере', false);
               return;
             }
             const res = await apiFetch('api/admin/auth/password', {
@@ -2254,39 +2408,72 @@
       // =========================================================================
       // AUTHENTICATION LIFECYCLE
       // =========================================================================
+      function enterStaticDemoGate() {
+        isStaticDemoMode = true;
+        authSource = 'static-demo';
+        authFormEl.hidden = false;
+        const existingDemo = readDemoAuthRecord();
+        if (!existingDemo) {
+          isSetupMode = true;
+          authModeBadgeEl.textContent = 'Демо · Статика';
+          authHeadingEl.textContent = 'Создайте доступ для демо';
+          authDescEl.textContent = 'Статический режим (GitHub Pages): задайте логин и пароль для показа (например, admin / admin). Правки сохраняются локально в вашем браузере.';
+          authPasswordInput.setAttribute('autocomplete', 'new-password');
+          authConfirmWrap.hidden = false;
+          authPasswordConfirm.required = true;
+          authSubmitBtn.textContent = 'Создать доступ и войти';
+        } else {
+          isSetupMode = false;
+          authModeBadgeEl.textContent = 'Демо · Локально';
+          authHeadingEl.textContent = 'Вход в демо-админку';
+          authDescEl.textContent = 'Введите заданные ранее логин и пароль для продолжения демонстрации в этом браузере.';
+          authPasswordInput.setAttribute('autocomplete', 'current-password');
+          authConfirmWrap.hidden = true;
+          authPasswordConfirm.required = false;
+          authSubmitBtn.textContent = 'Войти';
+        }
+      }
+
       async function unlockAdminSession(token, source) {
         authToken = token;
         authSource = source || 'local';
-        try {
-          const res = await apiFetch('api/content', { method: 'GET' });
-          if (res.ok) {
-            const payload = await res.json();
-            if (payload && payload.data) {
-              db = store.saveData(payload.data);
-            }
-          }
-        } catch (_) {
+        if (isStaticDemoMode) {
           db = store.loadData();
+        } else {
+          try {
+            const res = await apiFetch('api/content', { method: 'GET' });
+            if (res.ok) {
+              const payload = await res.json();
+              if (payload && payload.data) {
+                db = store.saveData(payload.data);
+              }
+            }
+          } catch (_) {
+            db = store.loadData();
+          }
         }
         setAuthError('');
         authGateEl.hidden = true;
         adminShellEl.hidden = false;
-        saveStatusEl.textContent = 'Синхронизировано';
+        saveStatusEl.textContent = isStaticDemoMode ? 'Демо · браузер (localStorage)' : 'Синхронизировано';
         updateCounts();
         renderActiveTab();
       }
 
       async function initAuthStatus() {
+        const host = window.location.hostname || '';
+        if (window.location.protocol === 'file:' || host.endsWith('.github.io')) {
+          enterStaticDemoGate();
+          return;
+        }
         try {
           const res = await apiFetch('api/admin/auth/status', { method: 'GET' });
           const ctype = res.headers.get('content-type') || '';
           if (!res.ok || ctype.indexOf('application/json') === -1) {
-            authModeBadgeEl.textContent = 'Нет сервера';
-            authHeadingEl.textContent = 'Требуется серверный запуск';
-            authDescEl.textContent = 'Авторизация и сохранение изменений для всех гостей работают на сервере Node.js. Запустите проект командой npm start — на чистой статике (GitHub Pages) вход по паролю не может быть безопасно проверен.';
-            authFormEl.hidden = true;
+            enterStaticDemoGate();
             return;
           }
+          isStaticDemoMode = false;
           const status = await res.json();
           authSource = status.source || 'unclaimed';
           authFormEl.hidden = false;
@@ -2310,8 +2497,7 @@
             authSubmitBtn.textContent = 'Войти';
           }
         } catch (_) {
-          authModeBadgeEl.textContent = 'Офлайн';
-          setAuthError('Не удалось подключиться к серверу авторизации.');
+          enterStaticDemoGate();
         }
       }
 
@@ -2338,6 +2524,20 @@
 
         authSubmitBtn.disabled = true;
         try {
+          if (isStaticDemoMode) {
+            if (isSetupMode) {
+              await claimDemoCredentials(username, password);
+            } else {
+              const validDemo = await verifyDemoCredentials(username, password);
+              if (!validDemo) {
+                setAuthError('Неверный логин или пароль.');
+                return;
+              }
+            }
+            await unlockAdminSession('static-demo', 'static-demo');
+            return;
+          }
+
           const endpoint = isSetupMode ? 'api/admin/auth/setup' : 'api/admin/auth/login';
           const res = await apiFetch(endpoint, {
             method: 'POST',
@@ -2353,16 +2553,18 @@
           }
           await unlockAdminSession(payload.token, payload.source);
         } catch (_) {
-          setAuthError('Ошибка сети при проверке пароля.');
+          setAuthError('Ошибка при проверке доступа.');
         } finally {
           authSubmitBtn.disabled = false;
         }
       });
 
       document.getElementById('logout-btn').addEventListener('click', async function () {
-        try {
-          await apiFetch('api/admin/auth/logout', { method: 'POST' });
-        } catch (_) {}
+        if (!isStaticDemoMode) {
+          try {
+            await apiFetch('api/admin/auth/logout', { method: 'POST' });
+          } catch (_) {}
+        }
         lockToAuthGate('');
       });
 
@@ -2433,18 +2635,22 @@
         if (resetConfirmTimer) window.clearTimeout(resetConfirmTimer);
         resetBtn.textContent = 'Сбросить по умолчанию';
 
-        try {
-          const res = await apiFetch('api/admin/reset', { method: 'POST' });
-          if (res.status === 401) {
-            lockToAuthGate('Сессия истекла. Войдите снова.');
-            return;
-          }
-          const payload = await res.json().catch(function () { return {}; });
-          db = payload && payload.data ? store.normalizeData(payload.data) : store.resetData();
-        } catch (_) {
+        if (isStaticDemoMode) {
           db = store.resetData();
+        } else {
+          try {
+            const res = await apiFetch('api/admin/reset', { method: 'POST' });
+            if (res.status === 401) {
+              lockToAuthGate('Сессия истекла. Войдите снова.');
+              return;
+            }
+            const payload = await res.json().catch(function () { return {}; });
+            db = payload && payload.data ? store.normalizeData(payload.data) : store.resetData();
+          } catch (_) {
+            db = store.resetData();
+          }
+          store.resetData();
         }
-        store.resetData();
         selectedMasterIdx = 0;
         saveStatusEl.classList.remove('is-error');
         saveStatusEl.textContent = 'Сброшено к исходным данным';
