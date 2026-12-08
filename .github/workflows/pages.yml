@@ -32,6 +32,9 @@ jobs:
       - name: Build static bundle (index.html + admin.html + assets)
         run: npm run build
 
+      - name: Ensure admin.html is included in dist
+        run: test -f dist/admin.html || cp admin.html dist/admin.html
+
       - name: Disable Jekyll processing on GitHub Pages
         run: touch dist/.nojekyll
 
