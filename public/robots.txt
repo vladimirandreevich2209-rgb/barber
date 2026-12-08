@@ -1,0 +1,25 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin.html
+Disallow: /api/

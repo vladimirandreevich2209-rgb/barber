@@ -2,9 +2,81 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const store = require(path.resolve(process.cwd(), 'public', 'mmc-store.js')) as {
+  STORAGE_KEY: string;
+  MAX_MASTER_WORKS: number;
+  DEFAULT_DATA: {
+    services: {
+      left: Array<{ id: string; title: string; items: Array<{ name: string; price: number; icon: string; desc?: string }> }>;
+      right: Array<{ id: string; title: string; items: Array<{ name: string; price: number; icon: string; desc?: string }> }>;
+    };
+    masters: Array<{
+      id: string;
+      name: string;
+      price: number;
+      img: string;
+      works: Array<{ src: string; title: string; desc: string }>;
+    }>;
+    lookbook: Array<{ id: string; src: string; alt: string; caption: string }>;
+    contacts: {
+      city: string;
+      street: string;
+      phone: string;
+      hoursLabel: string;
+      hoursValue: string;
+      heroHoursShort: string;
+      telegramUrl: string;
+      vkUrl: string;
+      maxUrl: string;
+    };
+  };
+  getDefaultData: () => typeof store.DEFAULT_DATA;
+  formatPrice: (value: number | string | null | undefined) => string;
+  normalizePhoneHref: (phone: string) => string;
+  buildMasterRoleText: (master: { category?: string; reviews?: string }) => string;
+  sanitizeExternalHttpUrl: (urlText: string) => string;
+  sanitizeMediaSrc: (srcText: string, fallback?: string) => string;
+  normalizeData: (raw: unknown) => typeof store.DEFAULT_DATA;
+  loadData: (storage?: Storage) => typeof store.DEFAULT_DATA;
+  saveData: (data: unknown, storage?: Storage) => typeof store.DEFAULT_DATA;
+  resetData: (storage?: Storage) => typeof store.DEFAULT_DATA;
+  exportJson: (data: unknown) => string;
+  parseImportedJson: (text: string) => typeof store.DEFAULT_DATA;
+};
 
 const htmlPath = path.resolve(process.cwd(), 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
+const adminHtmlPath = path.resolve(process.cwd(), 'admin.html');
+const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
+const storeSrc = fs.readFileSync(path.resolve(process.cwd(), 'public', 'mmc-store.js'), 'utf8');
+const viteConfigSrc = fs.readFileSync(path.resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+
+function createMockStorage(): Storage {
+  const mem = new Map<string, string>();
+  return {
+    get length() {
+      return mem.size;
+    },
+    clear() {
+      mem.clear();
+    },
+    getItem(key: string) {
+      return mem.has(key) ? mem.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(mem.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      mem.delete(key);
+    },
+    setItem(key: string, value: string) {
+      mem.set(key, String(value));
+    }
+  };
+}
 
 test('has strictly 3 YClients booking links', () => {
   const yclientsUrl = 'https://n1101510.yclients.ru/company/1017313/personal/menu?o=';
@@ -34,7 +106,7 @@ test('contains zero banned AI-slop phrases', () => {
   }
 });
 
-test('meets 152-FZ zero external requests and zero forms/cookies/meta rules', () => {
+test('meets 152-FZ zero external requests and zero forms/cookies/meta rules on index.html', () => {
   const lower = html.toLowerCase();
   assert.equal(/<form[\s>]/i.test(html), false, 'Found <form>');
   assert.equal(/<input[\s>]/i.test(html), false, 'Found <input>');
@@ -47,14 +119,9 @@ test('meets 152-FZ zero external requests and zero forms/cookies/meta rules', ()
   assert.equal(lower.includes('meta.com'), false, 'Found Meta reference');
 });
 
-test('SERVICE_MENU_DATA defines curated 3-group menu board without full tabs or accordions', () => {
-  const match = html.match(/const SERVICE_MENU_DATA = (\{[\s\S]*?\});/);
-  assert.ok(match, 'SERVICE_MENU_DATA block must exist in index.html');
-  const menuData = new Function(`return ${match[1]};`)() as {
-    left: Array<{ title: string; items: Array<{ name: string; price: number; icon: string }> }>;
-    right: Array<{ title: string; items: Array<{ name: string; price: number; icon: string; desc?: string }> }>;
-  };
-
+test('MMC_STORE defines curated 3-group service menu board and loads into index.html', () => {
+  assert.ok(html.includes('<script src="mmc-store.js"></script>'));
+  const menuData = store.DEFAULT_DATA.services;
   assert.equal(menuData.left.length, 2);
   assert.equal(menuData.right.length, 1);
   assert.deepEqual(
@@ -79,7 +146,7 @@ test('uses single minimum-price column without grade filters, tabs, or accordion
   assert.equal(html.includes('id="price-accordion"'), false);
   assert.ok(html.includes('class="service-board"'));
   assert.ok(html.includes('service-item-dots'));
-  assert.ok(html.includes("'от ' + String(value)"));
+  assert.ok(storeSrc.includes("'от ' + String(num)"));
   assert.equal(html.includes('price-specs-grid'), false);
   assert.equal(html.includes('Офлайн-витрина'), false);
   assert.equal(html.includes('Включено в визит'), false);
@@ -91,17 +158,25 @@ test('uses single minimum-price column without grade filters, tabs, or accordion
   assert.equal(html.includes('Средний визит'), false);
 });
 
-test('lists all 6 masters including Ivan, Alexander, and Emanuil', () => {
-  for (const name of ['Марина', 'Ирина', 'Виктория', 'Иван', 'Александр', 'Эмануил']) {
-    assert.ok(html.includes(`<h3 class="master-name">${name}</h3>`), `Missing master ${name}`);
-  }
+test('lists all 6 masters including Ivan, Alexander, and Emanuil in MMC_STORE', () => {
+  const names = store.DEFAULT_DATA.masters.map((m) => m.name);
+  assert.deepEqual(names, ['Марина', 'Ирина', 'Виктория', 'Иван', 'Александр', 'Эмануил']);
+  assert.ok(html.includes('renderMastersFromStore'));
+  assert.ok(html.includes('id="masters-grid"'));
 });
 
 test('uses real photographs across all 5 lookbook items without SVG plates', () => {
   assert.equal(html.includes('look-plate'), false);
-  for (const imgPath of ['img/look-1.webp', 'img/look-2.webp', 'img/hero-interior.webp', 'img/look-4.webp', 'img/look-5.webp']) {
-    assert.ok(html.includes(imgPath), `Missing lookbook photo ${imgPath}`);
-  }
+  assert.ok(html.includes('renderLookbookFromStore'));
+  assert.ok(html.includes('id="lookbook-grid"'));
+  const lookPaths = store.DEFAULT_DATA.lookbook.map((item) => item.src);
+  assert.deepEqual(lookPaths, [
+    'img/look-1.webp',
+    'img/look-2.webp',
+    'img/hero-interior.webp',
+    'img/look-4.webp',
+    'img/look-5.webp'
+  ]);
 });
 
 test('bundles self-hosted woff2 fonts in public/fonts without local system fallback hacks', () => {
@@ -184,8 +259,7 @@ test('uses centered adaptive scroll-shrinking rounded capsule header and continu
 });
 
 test('reveals master cards one-by-one per row with smooth bidirectional barber scissor cut', () => {
-  const cutMatches = html.match(/data-master-cut/g) || [];
-  assert.equal(cutMatches.length, 6, `Expected 6 master cards with data-master-cut, got ${cutMatches.length}`);
+  assert.ok(html.includes("card.setAttribute('data-master-cut', '')"));
   assert.ok(html.includes('masterCardCutOpen'));
   assert.ok(html.includes('masterCardCutClose'));
   assert.ok(html.includes('masterCutSweepOpen'));
@@ -196,3 +270,256 @@ test('reveals master cards one-by-one per row with smooth bidirectional barber s
   assert.ok(html.includes('updateMasterScrollCuts'));
 });
 
+test('enforces strict mobile horizontal scroll lock and scissor overlay containment', () => {
+  assert.ok(html.includes('overflow-x: clip;'));
+  assert.ok(html.includes('overscroll-behavior-x: none;'));
+  assert.ok(html.includes('touch-action: pan-y pinch-zoom;'));
+  assert.ok(html.includes('overflow: clip;'));
+  assert.ok(html.includes('height: 100lvh;'));
+  assert.ok(html.includes('Math.max(0, window.scrollY'));
+});
+
+test('supports up to 10 captioned portfolio works per master in MMC_STORE and master modal', () => {
+  assert.equal(store.MAX_MASTER_WORKS, 10);
+  assert.ok(html.includes('const MAX_MASTER_WORKS = store.MAX_MASTER_WORKS;'));
+  assert.ok(html.includes('master.works.slice(0, MAX_MASTER_WORKS)'));
+  for (const id of [
+    'id="master-works-section"',
+    'id="master-work-counter"',
+    'id="master-work-prev"',
+    'id="master-work-next"',
+    'id="master-work-img"',
+    'id="master-work-title"',
+    'id="master-work-desc"',
+    'id="master-works-thumbs"'
+  ]) {
+    assert.ok(html.includes(id), `Missing portfolio modal element ${id}`);
+  }
+
+  const mastersById = new Map(store.DEFAULT_DATA.masters.map((m) => [m.id, m]));
+  for (const masterId of ['marina', 'irina', 'victoria', 'ivan', 'alexander', 'emanuil']) {
+    const master = mastersById.get(masterId);
+    assert.ok(master, `Missing master ${masterId} in MMC_STORE`);
+    assert.ok(Array.isArray(master.works), `Master ${masterId} must define a works array`);
+    assert.ok(master.works.length >= 1 && master.works.length <= 10, `Master ${masterId} must have 1..10 works`);
+    for (const work of master.works) {
+      assert.ok(work.src.startsWith('img/'), `Work image for ${masterId} must use local img/ path`);
+      assert.ok(work.title.trim().length > 0, `Work title for ${masterId} must be non-empty`);
+      assert.ok(work.desc.trim().length > 0, `Work description for ${masterId} must be non-empty`);
+    }
+  }
+});
+
+test('MMC_STORE persists local DB CRUD, clamps master works to 10, formats phone & prices, and validates JSON import/export', () => {
+  const mockStorage = createMockStorage();
+  const initial = store.loadData(mockStorage);
+  assert.equal(initial.masters.length, 6);
+  assert.equal(store.formatPrice(2500), 'от 2 500 ₽');
+  assert.equal(store.formatPrice(0), '—');
+  assert.equal(store.normalizePhoneHref('8 (914) 555-12-34'), '+79145551234');
+  assert.equal(store.normalizePhoneHref('+7 (914) 123-45-67'), '+79141234567');
+
+  const draft = store.getDefaultData();
+  draft.contacts.phone = '+7 (914) 777-88-99';
+  draft.masters[0].price = 2900;
+  draft.masters[0].works = Array.from({ length: 14 }, (_, i) => ({
+    src: 'img/look-1.webp',
+    title: `Стрижка ${i + 1}`,
+    desc: `Описание ${i + 1}`
+  }));
+
+  const saved = store.saveData(draft, mockStorage);
+  assert.equal(saved.masters[0].works.length, 10);
+
+  const reloaded = store.loadData(mockStorage);
+  assert.equal(reloaded.contacts.phone, '+7 (914) 777-88-99');
+  assert.equal(reloaded.masters[0].price, 2900);
+  assert.equal(reloaded.masters[0].works.length, 10);
+
+  const emptyDraft = store.getDefaultData();
+  emptyDraft.masters = [];
+  emptyDraft.lookbook = [];
+  const savedEmpty = store.saveData(emptyDraft, mockStorage);
+  assert.equal(savedEmpty.masters.length, 0);
+  assert.equal(savedEmpty.lookbook.length, 0);
+
+  const exported = store.exportJson(reloaded);
+  const parsed = store.parseImportedJson(exported);
+  assert.equal(parsed.contacts.phone, '+7 (914) 777-88-99');
+  assert.throws(() => store.parseImportedJson('{bad json'));
+  assert.throws(() => store.parseImportedJson('{"hello":"world"}'));
+
+  const afterReset = store.resetData(mockStorage);
+  assert.equal(afterReset.masters.length, 6);
+  assert.equal(afterReset.contacts.phone, '+7 (914) 000-00-00');
+});
+
+test('standalone admin.html footer demo button, username+password login gate, and server sync are wired correctly', () => {
+  assert.ok(html.includes('href="admin.html"'), 'Public site footer must include demo link to admin.html');
+  assert.ok(html.includes('syncFromServer'), 'Public site index.html must sync from server content API');
+  assert.ok(html.includes('api/content'), 'Public site index.html must fetch api/content');
+  assert.ok(viteConfigSrc.includes("admin: path.resolve(__dirname, 'admin.html')"), 'Vite config must include admin.html entry');
+
+  assert.ok(adminHtml.includes('<meta name="robots" content="noindex, nofollow">'));
+  assert.ok(adminHtml.includes('<script src="mmc-store.js"></script>'));
+  assert.ok(adminHtml.includes('id="auth-gate"'));
+  assert.ok(adminHtml.includes('id="auth-form"'));
+  assert.ok(adminHtml.includes('id="auth-username-input"'));
+  assert.ok(adminHtml.includes('id="auth-password-input"'));
+  assert.ok(adminHtml.includes('minlength="4"'));
+  assert.ok(adminHtml.includes('id="admin-shell" hidden'));
+  assert.ok(adminHtml.includes('id="logout-btn"'));
+  assert.ok(adminHtml.includes('data-tab="masters"'));
+  assert.ok(adminHtml.includes('data-tab="services"'));
+  assert.ok(adminHtml.includes('data-tab="lookbook"'));
+  assert.ok(adminHtml.includes('data-tab="contacts"'));
+  assert.ok(adminHtml.includes('data-tab="security"'));
+  assert.ok(adminHtml.includes('id="add-master-btn"'));
+  assert.ok(adminHtml.includes('id="add-work-btn"'));
+  assert.ok(adminHtml.includes('id="export-json-btn"'));
+  assert.ok(adminHtml.includes('id="import-json-btn"'));
+  assert.ok(adminHtml.includes('id="reset-db-btn"'));
+  assert.equal(/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(adminHtml), false, 'Admin page must use local bundled fonts only');
+
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')) as {
+    scripts?: Record<string, string>;
+  };
+  assert.equal(pkg.scripts?.dev, 'tsx server.ts');
+  assert.equal(pkg.scripts?.start, 'node server.ts');
+
+  const envExample = fs.readFileSync(path.resolve(process.cwd(), '.env.example'), 'utf8');
+  assert.ok(/^ADMIN_USERNAME=/m.test(envExample), '.env.example must expose uncommented ADMIN_USERNAME=');
+  assert.ok(/^ADMIN_PASSCODE=/m.test(envExample), '.env.example must expose uncommented ADMIN_PASSCODE=');
+});
+
+test('server-auth hashes credentials with scrypt, supports username+password login, revokes sessions, enforces rate limits, and persists auth/content', async () => {
+  const os = await import('node:os');
+  const {
+    hashPassword,
+    verifyPassword,
+    verifyEnvPasscode,
+    createSessionManager,
+    createRateLimiter,
+    createFileAuthStore,
+    createSiteContentStore
+  } = await import('./server-auth.ts');
+
+  const hash = hashPassword('admin');
+  assert.ok(hash.startsWith('scrypt$'));
+  assert.equal(verifyPassword('admin', hash), true);
+  assert.equal(verifyPassword('wrongpass', hash), false);
+  assert.equal(verifyPassword('admin', 'broken-hash'), false);
+
+  assert.equal(verifyEnvPasscode('secret123', 'secret123'), true);
+  assert.equal(verifyEnvPasscode('secret124', 'secret123'), false);
+
+  const sessions = createSessionManager('test-session-secret-0123456789abcdef', 60_000);
+  const issued1 = sessions.issueToken();
+  const issued2 = sessions.issueToken();
+  const bearer1 = `Bearer ${issued1.token}`;
+  const bearer2 = `Bearer ${issued2.token}`;
+  assert.equal(sessions.verifyBearerHeader(bearer1).valid, true);
+  assert.equal(sessions.verifyBearerHeader('Bearer tampered.token').valid, false);
+  assert.equal(sessions.verifyBearerHeader(undefined).valid, false);
+  const v1 = sessions.verifyBearerHeader(bearer1);
+  sessions.revokeAllExcept(v1.jti);
+  assert.equal(sessions.verifyBearerHeader(bearer1).valid, true);
+  assert.equal(sessions.verifyBearerHeader(bearer2).valid, false);
+  sessions.revokeToken(bearer1);
+  assert.equal(sessions.verifyBearerHeader(bearer1).valid, false);
+
+  const limiter = createRateLimiter(3, 10_000);
+  assert.equal(limiter.isBlocked('1.2.3.4'), false);
+  limiter.recordFailure('1.2.3.4');
+  limiter.recordFailure('1.2.3.4');
+  assert.equal(limiter.isBlocked('1.2.3.4'), false);
+  limiter.recordFailure('1.2.3.4');
+  assert.equal(limiter.isBlocked('1.2.3.4'), true);
+  limiter.reset('1.2.3.4');
+  assert.equal(limiter.isBlocked('1.2.3.4'), false);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mmc-auth-test-'));
+  try {
+    const authStore = createFileAuthStore(tmpDir);
+    assert.deepEqual(authStore.getStatus(''), { configured: false, source: 'unclaimed' });
+    assert.equal(authStore.verifyLogin('admin', 'admin', '', '').source, 'unclaimed');
+
+    authStore.claimInitialCredentials('admin', 'admin', '');
+    assert.deepEqual(authStore.getStatus(''), { configured: true, source: 'local' });
+    assert.throws(() => authStore.claimInitialCredentials('admin', 'secondpass', ''));
+    assert.equal(authStore.verifyLogin('admin', 'admin', '', '').ok, true);
+    assert.equal(authStore.verifyLogin('other', 'admin', '', '').ok, false);
+    assert.equal(authStore.verifyLogin('admin', 'badpass', '', '').ok, false);
+
+    authStore.changePassword('admin', 'nextpass2026', '');
+    assert.equal(authStore.verifyLogin('admin', 'admin', '', '').ok, false);
+    assert.equal(authStore.verifyLogin('admin', 'nextpass2026', '', '').ok, true);
+
+    // Env credentials take precedence when configured
+    assert.deepEqual(authStore.getStatus('env-override-secret'), { configured: true, source: 'env' });
+    assert.equal(authStore.verifyLogin('manager', 'env-override-secret', 'manager', 'env-override-secret').ok, true);
+    assert.equal(authStore.verifyLogin('admin', 'env-override-secret', 'manager', 'env-override-secret').ok, false);
+
+    const contentStore = createSiteContentStore(tmpDir, store);
+    const initial = contentStore.load() as { contacts: { phone: string } };
+    assert.equal(initial.contacts.phone, '+7 (914) 000-00-00');
+
+    const modified = store.getDefaultData();
+    modified.contacts.phone = '+7 (914) 999-11-22';
+    contentStore.save(modified);
+    const reloaded = contentStore.load() as { contacts: { phone: string } };
+    assert.equal(reloaded.contacts.phone, '+7 (914) 999-11-22');
+
+    const afterReset = contentStore.reset() as { contacts: { phone: string } };
+    assert.equal(afterReset.contacts.phone, '+7 (914) 000-00-00');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('security URI sanitization and SEO/GEO/AEO Schema.org metadata & landmarks are complete', () => {
+  assert.equal(store.sanitizeExternalHttpUrl('javascript:alert(1)'), '');
+  assert.equal(store.sanitizeExternalHttpUrl('data:text/html,<script>alert(1)</script>'), '');
+  assert.equal(store.sanitizeExternalHttpUrl('https://t.me/mmc_barber'), 'https://t.me/mmc_barber');
+
+  assert.equal(store.sanitizeMediaSrc('data:image/svg+xml,<svg onload=alert(1)>'), 'img/look-1.webp');
+  assert.equal(store.sanitizeMediaSrc('../../etc/passwd'), 'img/look-1.webp');
+  assert.equal(store.sanitizeMediaSrc('img/look-2.webp'), 'img/look-2.webp');
+  assert.equal(store.sanitizeMediaSrc('data:image/webp;base64,AAAA'), 'data:image/webp;base64,AAAA');
+
+  const dirty = store.getDefaultData();
+  dirty.contacts.telegramUrl = 'javascript:alert(document.cookie)';
+  dirty.masters[0].img = 'data:image/svg+xml;base64,PHN2Zz4=';
+  const cleaned = store.normalizeData(dirty);
+  assert.equal(cleaned.contacts.telegramUrl, '');
+  assert.equal(cleaned.masters[0].img, 'img/master-ivan.webp');
+
+  // SEO + GEO/AEO checks on index.html
+  assert.ok(html.includes('<link rel="canonical" id="canonical-link"'));
+  assert.ok(html.includes('<link rel="alternate" type="text/plain" title="LLMs Info" href="llms.txt">'));
+  assert.ok(html.includes('<meta property="og:locale" content="ru_RU">'));
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
+  assert.ok(html.includes('<meta name="geo.region" content="RU-PRI">'));
+  assert.ok(html.includes('id="faq"'));
+  assert.ok(html.includes('<address class="footer-address-meta">'));
+
+  // Footer must sit outside <main>
+  const mainCloseIdx = html.indexOf('</main>');
+  const footerOpenIdx = html.indexOf('<footer class="contacts-section"');
+  assert.ok(mainCloseIdx > 0 && footerOpenIdx > mainCloseIdx, '<footer> must follow </main>');
+
+  // Valid JSON-LD @graph containing HairSalon, FAQPage, WebSite
+  const ldMatch = html.match(/<script type="application\/ld\+json" id="mmc-structured-data">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch && ldMatch[1], 'Missing #mmc-structured-data JSON-LD block');
+  const parsedLd = JSON.parse(ldMatch[1]) as { '@graph': Array<{ '@type': string }> };
+  const types = parsedLd['@graph'].map((n) => n['@type']);
+  assert.ok(types.includes('HairSalon'));
+  assert.ok(types.includes('FAQPage'));
+  assert.ok(types.includes('WebSite'));
+
+  // Crawlers & AI assistant discovery files
+  for (const rel of ['robots.txt', 'sitemap.xml', 'llms.txt']) {
+    const p = path.resolve(process.cwd(), 'public', rel);
+    assert.equal(fs.existsSync(p), true, `Missing public/${rel}`);
+  }
+});

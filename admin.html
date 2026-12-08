@@ -1,0 +1,2460 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — MMC БАРБЕРШОП</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Закрытая панель управления контентом MMC БАРБЕРШОП.">
+  <style>
+    @font-face {
+      font-family: 'MMC Display';
+      src: url('fonts/onest-cyrillic-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+
+    @font-face {
+      font-family: 'MMC Display';
+      src: url('fonts/onest-latin-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    @font-face {
+      font-family: 'MMC Sans';
+      src: url('fonts/inter-cyrillic-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+
+    @font-face {
+      font-family: 'MMC Sans';
+      src: url('fonts/inter-latin-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    @font-face {
+      font-family: 'MMC Mono';
+      src: url('fonts/jetbrains-mono-cyrillic-wght-normal.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+
+    @font-face {
+      font-family: 'MMC Mono';
+      src: url('fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --bg: #0B0B0C;
+      --surface: #131210;
+      --surface-alt: #181715;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #ECE6DA;
+      --muted: #9A948A;
+      --accent: #D91E2A;
+      --accent-hover: #F02835;
+      --ok: #16A34A;
+      --warn: #D97706;
+      --font-display: 'MMC Display', system-ui, -apple-system, sans-serif;
+      --font-sans: 'MMC Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'MMC Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* AUTH GATE */
+    .auth-gate {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(760px circle at 50% 0%, rgba(217, 30, 42, 0.10), transparent 65%), var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .auth-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .auth-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .auth-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-error {
+      padding: 10px 12px;
+      border-radius: 6px;
+      background-color: rgba(217, 30, 42, 0.12);
+      border: 1px solid rgba(217, 30, 42, 0.45);
+      color: #FCA5A5;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .auth-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .auth-footer a {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* SHELL LAYOUT */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 100dvh;
+    }
+
+    @media (min-width: 960px) {
+      .admin-shell {
+        grid-template-columns: 264px minmax(0, 1fr);
+      }
+    }
+
+    /* SIDEBAR */
+    .admin-sidebar {
+      min-width: 0;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .admin-sidebar {
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+        padding: 22px 18px;
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        overflow-y: auto;
+      }
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .sidebar-brand-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (min-width: 960px) {
+      .sidebar-nav {
+        flex-direction: column;
+        overflow-x: visible;
+        padding-bottom: 0;
+        flex: 1;
+      }
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-align: left;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--text);
+      background-color: rgba(217, 30, 42, 0.14);
+      border-color: rgba(217, 30, 42, 0.45);
+    }
+
+    .nav-tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .nav-tab[aria-selected="true"] .nav-tab-count {
+      color: var(--text);
+    }
+
+    .sidebar-tools {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sidebar-tools .btn--danger {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 960px) {
+      .sidebar-tools {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar-tools .btn--danger {
+        grid-column: auto;
+      }
+    }
+
+    /* MAIN WORKSPACE */
+    .admin-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .admin-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(11, 11, 12, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+    }
+
+    @media (min-width: 768px) {
+      .admin-topbar {
+        padding: 14px 28px;
+      }
+    }
+
+    .topbar-breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .topbar-breadcrumbs strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .save-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ok);
+      white-space: nowrap;
+    }
+
+    .save-status.is-error {
+      color: var(--accent);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: rgba(236, 230, 218, 0.42);
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn--primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn--primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn--danger {
+      color: #FCA5A5;
+      border-color: rgba(217, 30, 42, 0.35);
+      background-color: rgba(217, 30, 42, 0.08);
+    }
+
+    .btn--danger:hover:not(:disabled) {
+      background-color: rgba(217, 30, 42, 0.2);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn--sm {
+      min-height: 34px;
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 639px) {
+      .btn, .btn--sm {
+        min-height: 42px;
+      }
+    }
+
+    /* CONTENT */
+    .admin-content {
+      padding: 20px 16px 48px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .admin-content {
+        padding: 26px 28px 64px;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* INPUTS & FIELDS */
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background-color: #0E0D0B;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: #131210;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field-hint {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .form-grid > *,
+    .masters-workspace > *,
+    .panel {
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid--2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-grid--3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 22px;
+      }
+    }
+
+    /* MASTERS WORKSPACE */
+    .masters-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .masters-workspace {
+        grid-template-columns: 290px minmax(0, 1fr);
+      }
+    }
+
+    .master-list-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .master-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .master-list-item {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .master-list-item:hover {
+      border-color: rgba(236, 230, 218, 0.35);
+      background-color: var(--surface-alt);
+    }
+
+    .master-list-item[aria-selected="true"] {
+      border-color: var(--accent);
+      background-color: rgba(217, 30, 42, 0.12);
+    }
+
+    .master-list-avatar {
+      width: 44px;
+      height: 54px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background-color: #09090B;
+      flex-shrink: 0;
+    }
+
+    .master-list-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .master-list-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .master-list-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* MEDIA PICKER ROW */
+    .media-editor {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .media-preview {
+      width: 88px;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: #09090B;
+      overflow: hidden;
+    }
+
+    .media-preview--square {
+      aspect-ratio: 4 / 3;
+    }
+
+    .media-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .media-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .media-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding-top: 4px;
+    }
+
+    .checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .editor-divider {
+      margin: 22px 0;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* MASTER WORKS SUB-EDITOR */
+    .works-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .works-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .works-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .work-row {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: #0E0D0B;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .work-row {
+        grid-template-columns: 120px minmax(0, 1fr);
+      }
+    }
+
+    .work-row-media {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .work-row-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      object-position: center 25%;
+      background-color: #09090B;
+    }
+
+    .work-row-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .work-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .work-row-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* SERVICES EDITOR */
+    .service-groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .service-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .service-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-edit-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: #0E0D0B;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .service-edit-row {
+        grid-template-columns: 148px minmax(0, 1.3fr) 120px minmax(0, 1.4fr) auto;
+        align-items: center;
+      }
+    }
+
+    /* LOOKBOOK EDITOR */
+    .lookbook-admin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .lookbook-admin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .lookbook-admin-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lookbook-admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      padding: 28px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* TOAST */
+    .admin-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      padding: 12px 16px;
+      background-color: #161513;
+      border: 1px solid var(--ok);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+    }
+
+    .admin-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .admin-toast.is-error {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- AUTHENTICATION GATE -->
+  <section class="auth-gate" id="auth-gate" aria-label="Авторизация администратора">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div>
+          <span class="sidebar-brand-title">MMC БАРБЕРШОП</span>
+          <span class="sidebar-brand-sub">Закрытый доступ</span>
+        </div>
+        <span class="auth-badge" id="auth-mode-badge">Проверка…</span>
+      </div>
+
+      <div>
+        <h1 class="auth-title" id="auth-heading">Вход в панель управления</h1>
+        <p class="auth-desc" id="auth-desc">Введите пароль администратора для редактирования мастеров, цен, галереи и контактов.</p>
+      </div>
+
+      <div class="auth-error" id="auth-error" hidden role="alert"></div>
+
+      <form class="auth-form" id="auth-form">
+        <div>
+          <label class="field-label" for="auth-username-input">Логин</label>
+          <input id="auth-username-input" class="input" type="text" autocomplete="username" minlength="3" maxlength="40" required placeholder="admin">
+        </div>
+
+        <div>
+          <label class="field-label" for="auth-password-input" id="auth-password-label">Пароль</label>
+          <input id="auth-password-input" class="input" type="password" autocomplete="current-password" minlength="4" maxlength="128" required placeholder="Минимум 4 символа">
+        </div>
+
+        <div id="auth-confirm-wrap" hidden>
+          <label class="field-label" for="auth-password-confirm">Повторите пароль</label>
+          <input id="auth-password-confirm" class="input" type="password" autocomplete="new-password" minlength="4" maxlength="128" placeholder="Повторите пароль">
+        </div>
+
+        <button type="submit" class="btn btn--primary" id="auth-submit-btn">Войти</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="index.html">← Вернуться на сайт</a>
+        <span id="auth-hint-foot">Защищённый вход</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="admin-shell" id="admin-shell" hidden>
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" aria-label="Навигация админ-панели">
+      <div class="sidebar-brand">
+        <div>
+          <span class="sidebar-brand-title">MMC БАРБЕРШОП</span>
+          <span class="sidebar-brand-sub">Панель управления</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Разделы контента">
+        <button type="button" class="nav-tab" role="tab" data-tab="masters" aria-selected="true">
+          <span>Мастера и работы</span>
+          <span class="nav-tab-count tabular" id="count-masters">6</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="services" aria-selected="false">
+          <span>Услуги и цены</span>
+          <span class="nav-tab-count tabular" id="count-services">15</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="lookbook" aria-selected="false">
+          <span>Работы и пространство</span>
+          <span class="nav-tab-count tabular" id="count-lookbook">5</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="contacts" aria-selected="false">
+          <span>Контакты и низ сайта</span>
+          <span class="nav-tab-count tabular">4</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="security" aria-selected="false">
+          <span>Безопасность</span>
+          <span class="nav-tab-count">🔑</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-tools">
+        <button type="button" class="btn btn--sm" id="export-json-btn">Экспорт JSON</button>
+        <button type="button" class="btn btn--sm" id="import-json-btn">Импорт JSON</button>
+        <input type="file" id="import-json-input" accept="application/json,.json" class="file-input-hidden">
+        <button type="button" class="btn btn--sm btn--danger" id="reset-db-btn">Сбросить по умолчанию</button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-breadcrumbs">
+          <a href="index.html">MMC БАРБЕРШОП</a>
+          <span aria-hidden="true">/</span>
+          <span>Админ-панель</span>
+          <span aria-hidden="true">/</span>
+          <strong id="topbar-section-name">Мастера и работы</strong>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="save-status" id="save-status">Синхронизировано</span>
+          <a href="index.html" class="btn" id="open-site-link">Открыть сайт ↗</a>
+          <button type="button" class="btn btn--primary" id="save-now-btn">Сохранить</button>
+          <button type="button" class="btn" id="logout-btn">Выйти</button>
+        </div>
+      </header>
+
+      <main class="admin-content" id="admin-content"></main>
+    </div>
+  </div>
+
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="mmc-store.js"></script>
+  <script>
+    (function initAdmin() {
+      const store = window.MMC_STORE;
+      if (!store) return;
+
+      // In-memory session token (never persisted to localStorage/sessionStorage/cookies)
+      let authToken = null;
+      let authSource = 'unclaimed';
+      let isSetupMode = false;
+
+      let db = store.getDefaultData();
+      let activeTab = 'masters';
+      let selectedMasterIdx = 0;
+      let masterSearch = '';
+      let serviceSearch = '';
+      let resetConfirmArmed = false;
+      let resetConfirmTimer = null;
+      let deleteMasterArmedId = null;
+      let toastTimer = null;
+      let serverSaveTimer = null;
+
+      const authGateEl = document.getElementById('auth-gate');
+      const authModeBadgeEl = document.getElementById('auth-mode-badge');
+      const authHeadingEl = document.getElementById('auth-heading');
+      const authDescEl = document.getElementById('auth-desc');
+      const authErrorEl = document.getElementById('auth-error');
+      const authFormEl = document.getElementById('auth-form');
+      const authUsernameInput = document.getElementById('auth-username-input');
+      const authPasswordInput = document.getElementById('auth-password-input');
+      const authConfirmWrap = document.getElementById('auth-confirm-wrap');
+      const authPasswordConfirm = document.getElementById('auth-password-confirm');
+      const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+      const adminShellEl = document.getElementById('admin-shell');
+      const contentEl = document.getElementById('admin-content');
+      const breadcrumbSectionEl = document.getElementById('topbar-section-name');
+      const saveStatusEl = document.getElementById('save-status');
+      const toastEl = document.getElementById('admin-toast');
+      const countMastersEl = document.getElementById('count-masters');
+      const countServicesEl = document.getElementById('count-services');
+      const countLookbookEl = document.getElementById('count-lookbook');
+
+      const TAB_LABELS = {
+        masters: 'Мастера и работы',
+        services: 'Услуги и цены',
+        lookbook: 'Работы и пространство',
+        contacts: 'Контакты и низ сайта',
+        security: 'Безопасность и доступ'
+      };
+
+      function showToast(message, isError) {
+        toastEl.textContent = message;
+        toastEl.classList.toggle('is-error', Boolean(isError));
+        toastEl.classList.add('is-visible');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function formatTimeStamp() {
+        const now = new Date();
+        return [now.getHours(), now.getMinutes(), now.getSeconds()]
+          .map(function (n) { return String(n).padStart(2, '0'); })
+          .join(':');
+      }
+
+      function setAuthError(msg) {
+        if (!msg) {
+          authErrorEl.hidden = true;
+          authErrorEl.textContent = '';
+          return;
+        }
+        authErrorEl.textContent = msg;
+        authErrorEl.hidden = false;
+      }
+
+      function lockToAuthGate(reasonMsg) {
+        authToken = null;
+        if (serverSaveTimer) window.clearTimeout(serverSaveTimer);
+        adminShellEl.hidden = true;
+        contentEl.innerHTML = '';
+        authGateEl.hidden = false;
+        authUsernameInput.value = '';
+        authPasswordInput.value = '';
+        authPasswordConfirm.value = '';
+        if (reasonMsg) setAuthError(reasonMsg);
+        initAuthStatus();
+      }
+
+      async function apiFetch(url, options) {
+        const opts = Object.assign({}, options || {});
+        const headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+        if (opts.body && typeof opts.body === 'string' && !headers['Content-Type']) {
+          headers['Content-Type'] = 'application/json';
+        }
+        if (authToken) {
+          headers['Authorization'] = 'Bearer ' + authToken;
+        }
+        opts.headers = headers;
+        opts.cache = 'no-store';
+        return window.fetch(url, opts);
+      }
+
+      async function pushDbToServer(toastText) {
+        if (!authToken) return false;
+        try {
+          const res = await apiFetch('api/admin/content', {
+            method: 'PUT',
+            body: JSON.stringify({ data: db })
+          });
+          if (res.status === 401) {
+            lockToAuthGate('Сессия истекла. Войдите снова.');
+            return false;
+          }
+          const payload = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            saveStatusEl.classList.add('is-error');
+            saveStatusEl.textContent = 'Ошибка сохранения';
+            showToast(payload.error || 'Не удалось сохранить изменения на сервере.', true);
+            return false;
+          }
+          if (payload && payload.data) {
+            db = store.saveData(payload.data);
+          }
+          saveStatusEl.classList.remove('is-error');
+          saveStatusEl.textContent = 'Сохранено на сервере · ' + formatTimeStamp();
+          updateCounts();
+          if (toastText) showToast(toastText, false);
+          return true;
+        } catch (_) {
+          saveStatusEl.classList.add('is-error');
+          saveStatusEl.textContent = 'Нет связи с сервером';
+          showToast('Сервер недоступен. Проверьте подключение.', true);
+          return false;
+        }
+      }
+
+      function persistDb(toastText, immediate) {
+        try {
+          db = store.saveData(db);
+        } catch (_) {}
+        updateCounts();
+        saveStatusEl.classList.remove('is-error');
+        saveStatusEl.textContent = 'Сохранение…';
+        if (serverSaveTimer) window.clearTimeout(serverSaveTimer);
+        if (immediate || toastText) {
+          pushDbToServer(toastText);
+        } else {
+          serverSaveTimer = window.setTimeout(function () {
+            pushDbToServer();
+          }, 320);
+        }
+      }
+
+      function updateCounts() {
+        countMastersEl.textContent = String(db.masters.length);
+        const totalServices = db.services.left.concat(db.services.right).reduce(function (sum, g) {
+          return sum + g.items.length;
+        }, 0);
+        countServicesEl.textContent = String(totalServices);
+        countLookbookEl.textContent = String(db.lookbook.length);
+      }
+
+      function escapeAttr(str) {
+        const raw = str === null || str === undefined ? '' : String(str);
+        return raw
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function escapeHtml(str) {
+        return escapeAttr(str);
+      }
+
+      function compressImageFile(file, maxEdge, callback) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const img = new Image();
+          img.onload = function () {
+            const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+            const width = Math.max(1, Math.round(img.width * scale));
+            const height = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            let dataUrl = canvas.toDataURL('image/webp', 0.82);
+            if (!dataUrl || dataUrl.indexOf('data:image/webp') !== 0) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            }
+            callback(null, dataUrl);
+          };
+          img.onerror = function () {
+            callback(new Error('Не удалось прочитать изображение.'));
+          };
+          img.src = String(reader.result);
+        };
+        reader.onerror = function () {
+          callback(new Error('Не удалось прочитать файл.'));
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function buildPresetOptionsHtml(currentSrc) {
+        return '<option value="">Выбрать готовое фото…</option>' +
+          store.PRESET_IMAGES.map(function (p) {
+            const selected = p.src === currentSrc ? ' selected' : '';
+            return '<option value="' + escapeAttr(p.src) + '"' + selected + '>' + escapeHtml(p.label) + '</option>';
+          }).join('');
+      }
+
+      function renderActiveTab() {
+        breadcrumbSectionEl.textContent = TAB_LABELS[activeTab] || '';
+        document.querySelectorAll('.nav-tab[data-tab]').forEach(function (btn) {
+          btn.setAttribute('aria-selected', String(btn.getAttribute('data-tab') === activeTab));
+        });
+
+        if (activeTab === 'masters') renderMastersTab();
+        else if (activeTab === 'services') renderServicesTab();
+        else if (activeTab === 'lookbook') renderLookbookTab();
+        else if (activeTab === 'contacts') renderContactsTab();
+        else if (activeTab === 'security') renderSecurityTab();
+      }
+
+      // =========================================================================
+      // 1. MASTERS + PORTFOLIO WORKS (UP TO 10)
+      // =========================================================================
+      function renderMastersTab() {
+        if (selectedMasterIdx >= db.masters.length) {
+          selectedMasterIdx = Math.max(0, db.masters.length - 1);
+        }
+
+        const filtered = db.masters
+          .map(function (m, idx) { return { master: m, idx: idx }; })
+          .filter(function (entry) {
+            if (!masterSearch.trim()) return true;
+            const q = masterSearch.trim().toLowerCase();
+            return entry.master.name.toLowerCase().includes(q) || entry.master.category.toLowerCase().includes(q);
+          });
+
+        const selected = db.masters[selectedMasterIdx];
+
+        let listHtml = '';
+        if (!filtered.length) {
+          listHtml = '<div class="empty-state"><span>По запросу никого не найдено</span></div>';
+        } else {
+          listHtml = filtered.map(function (entry) {
+            const m = entry.master;
+            const isSel = entry.idx === selectedMasterIdx;
+            return (
+              '<button type="button" class="master-list-item" data-select-master="' + entry.idx + '" aria-selected="' + isSel + '">' +
+                '<img class="master-list-avatar" src="' + escapeAttr(m.img) + '" alt="' + escapeAttr(m.name) + '">' +
+                '<div class="master-list-info">' +
+                  '<div class="master-list-name">' + escapeHtml(m.name) + '</div>' +
+                  '<div class="master-list-meta tabular">' + escapeHtml(m.category) + ' · ' + escapeHtml(store.formatPrice(m.price)) + '</div>' +
+                '</div>' +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        let detailHtml = '';
+        if (!selected) {
+          detailHtml =
+            '<div class="empty-state">' +
+              '<p>Список мастеров пуст. Добавьте первого мастера, чтобы заполнить раздел на сайте.</p>' +
+              '<button type="button" class="btn btn--primary" id="add-master-empty-btn">+ Добавить мастера</button>' +
+            '</div>';
+        } else {
+          const works = selected.works || [];
+          const worksLimitReached = works.length >= store.MAX_MASTER_WORKS;
+          const isDeleteArmed = deleteMasterArmedId === selected.id;
+
+          const worksHtml = !works.length
+            ? '<div class="empty-state"><p>Пока нет примеров работ. Добавьте до ' + store.MAX_MASTER_WORKS + ' фотографий причёсок с подписями.</p></div>'
+            : works.map(function (w, wIdx) {
+                return (
+                  '<div class="work-row" data-work-idx="' + wIdx + '">' +
+                    '<div class="work-row-media">' +
+                      '<img class="work-row-thumb" src="' + escapeAttr(w.src) + '" alt="' + escapeAttr(w.title) + '">' +
+                      '<label class="btn btn--sm" tabindex="0">' +
+                        '<span>Загрузить</span>' +
+                        '<input type="file" accept="image/*" class="file-input-hidden" data-upload-work="' + wIdx + '">' +
+                      '</label>' +
+                    '</div>' +
+                    '<div class="work-row-fields">' +
+                      '<div class="work-row-actions">' +
+                        '<span class="work-row-index tabular">Работа ' + String(wIdx + 1).padStart(2, '0') + ' / ' + store.MAX_MASTER_WORKS + '</span>' +
+                        '<div class="inline-actions">' +
+                          '<button type="button" class="btn btn--sm" data-move-work="' + wIdx + ':-1"' + (wIdx === 0 ? ' disabled' : '') + ' aria-label="Переместить работу выше">↑</button>' +
+                          '<button type="button" class="btn btn--sm" data-move-work="' + wIdx + ':1"' + (wIdx === works.length - 1 ? ' disabled' : '') + ' aria-label="Переместить работу ниже">↓</button>' +
+                          '<button type="button" class="btn btn--sm btn--danger" data-delete-work="' + wIdx + '">Удалить работу</button>' +
+                        '</div>' +
+                      '</div>' +
+                      '<div class="form-grid form-grid--2">' +
+                        '<div>' +
+                          '<label class="field-label" for="work-title-' + wIdx + '">Название причёски</label>' +
+                          '<input id="work-title-' + wIdx + '" class="input" type="text" data-work-field="title" data-widx="' + wIdx + '" value="' + escapeAttr(w.title) + '">' +
+                        '</div>' +
+                        '<div>' +
+                          '<label class="field-label" for="work-preset-' + wIdx + '">Выбор фото из галереи</label>' +
+                          '<select id="work-preset-' + wIdx + '" class="select" data-work-preset="' + wIdx + '">' + buildPresetOptionsHtml(w.src) + '</select>' +
+                        '</div>' +
+                      '</div>' +
+                      '<div>' +
+                        '<label class="field-label" for="work-src-' + wIdx + '">Путь к фото (или ссылка)</label>' +
+                        '<input id="work-src-' + wIdx + '" class="input" type="text" data-work-field="src" data-widx="' + wIdx + '" value="' + escapeAttr(w.src) + '">' +
+                      '</div>' +
+                      '<div>' +
+                        '<label class="field-label" for="work-desc-' + wIdx + '">Описание причёски (пояснение для клиента)</label>' +
+                        '<textarea id="work-desc-' + wIdx + '" class="textarea" data-work-field="desc" data-widx="' + wIdx + '">' + escapeHtml(w.desc) + '</textarea>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('');
+
+          detailHtml =
+            '<div class="panel">' +
+              '<div class="works-head">' +
+                '<div>' +
+                  '<h2 class="works-title" id="master-detail-heading">' + escapeHtml(selected.name) + '</h2>' +
+                  '<p class="section-subtitle">Профиль, цена, описание и портфолио мастера</p>' +
+                '</div>' +
+                '<div class="inline-actions">' +
+                  '<button type="button" class="btn btn--sm" data-move-master="-1"' + (selectedMasterIdx === 0 ? ' disabled' : '') + '>↑ Выше</button>' +
+                  '<button type="button" class="btn btn--sm" data-move-master="1"' + (selectedMasterIdx === db.masters.length - 1 ? ' disabled' : '') + '>↓ Ниже</button>' +
+                  (isDeleteArmed
+                    ? '<button type="button" class="btn btn--sm btn--danger" id="confirm-delete-master-btn">Точно удалить</button>' +
+                      '<button type="button" class="btn btn--sm" id="cancel-delete-master-btn">Отмена</button>'
+                    : '<button type="button" class="btn btn--sm btn--danger" id="arm-delete-master-btn">Удалить мастера</button>') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="media-editor" style="margin-bottom: 18px;">' +
+                '<div class="media-preview"><img id="master-edit-preview" src="' + escapeAttr(selected.img) + '" alt="' + escapeAttr(selected.name) + '"></div>' +
+                '<div class="media-controls">' +
+                  '<div class="media-buttons">' +
+                    '<label class="btn btn--sm" tabindex="0"><span>Загрузить фото</span><input type="file" accept="image/*" class="file-input-hidden" id="master-photo-upload"></label>' +
+                    '<select class="select" style="width:auto;min-width:190px;" id="master-photo-preset" aria-label="Выбрать готовый портрет">' + buildPresetOptionsHtml(selected.img) + '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label" for="master-img-input">Путь к портрету</label>' +
+                    '<input id="master-img-input" class="input" type="text" data-master-field="img" value="' + escapeAttr(selected.img) + '">' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="form-grid form-grid--2">' +
+                '<div>' +
+                  '<label class="field-label" for="master-name-input">Имя мастера</label>' +
+                  '<input id="master-name-input" class="input" type="text" data-master-field="name" value="' + escapeAttr(selected.name) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="master-cat-input">Категория / должность</label>' +
+                  '<input id="master-cat-input" class="input" type="text" data-master-field="category" value="' + escapeAttr(selected.category) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="master-price-input">Базовая цена стрижки (₽)</label>' +
+                  '<input id="master-price-input" class="input tabular" type="number" min="100" step="50" data-master-field="price" value="' + escapeAttr(selected.price) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="master-reviews-input">Рейтинг / отзывы (необязательно)</label>' +
+                  '<input id="master-reviews-input" class="input" type="text" data-master-field="reviews" value="' + escapeAttr(selected.reviews) + '" placeholder="★ 5.0 (69 отзывов)">' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="form-grid" style="margin-top: 14px;">' +
+                '<div>' +
+                  '<label class="field-label" for="master-carddesc-input">Краткое описание в карточке</label>' +
+                  '<input id="master-carddesc-input" class="input" type="text" data-master-field="cardDesc" value="' + escapeAttr(selected.cardDesc) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="master-spec-input">Полное описание (в открытой карточке мастера)</label>' +
+                  '<textarea id="master-spec-input" class="textarea" data-master-field="spec">' + escapeHtml(selected.spec) + '</textarea>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="master-skills-input">Навыки (через запятую)</label>' +
+                  '<input id="master-skills-input" class="input" type="text" data-master-skills value="' + escapeAttr((selected.skills || []).join(', ')) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="master-note-input">Примечание под ценой в профиле</label>' +
+                  '<input id="master-note-input" class="input" type="text" data-master-field="note" value="' + escapeAttr(selected.note) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<span class="field-label">Категории фильтрации на сайте</span>' +
+                  '<div class="checkbox-group">' +
+                    store.SPECIALTY_OPTIONS.map(function (opt) {
+                      const checked = (selected.specialties || []).indexOf(opt.value) !== -1 ? ' checked' : '';
+                      return '<label class="checkbox-item"><input type="checkbox" data-master-spec-tag="' + opt.value + '"' + checked + '><span>' + escapeHtml(opt.label) + '</span></label>';
+                    }).join('') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<hr class="editor-divider">' +
+
+              '<div class="works-head">' +
+                '<div>' +
+                  '<h3 class="works-title">Примеры работ мастера (<span class="tabular">' + works.length + ' / ' + store.MAX_MASTER_WORKS + '</span>)</h3>' +
+                  '<p class="section-subtitle">Добавляйте до 10 фотографий и подписывайте причёску, чтобы гости понимали результат на фото.</p>' +
+                '</div>' +
+                '<button type="button" class="btn btn--primary btn--sm" id="add-work-btn"' + (worksLimitReached ? ' disabled' : '') + '>' +
+                  (worksLimitReached ? 'Лимит 10 работ' : '+ Добавить работу') +
+                '</button>' +
+              '</div>' +
+
+              '<div class="works-list">' + worksHtml + '</div>' +
+            '</div>';
+        }
+
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Мастера и их работы</h1>' +
+              '<p class="section-subtitle">Редактируйте команду, цены, описания и портфолио до 10 работ в каждой карточке.</p>' +
+            '</div>' +
+            '<button type="button" class="btn btn--primary" id="add-master-btn">+ Добавить мастера</button>' +
+          '</div>' +
+          '<div class="masters-workspace">' +
+            '<div class="master-list-pane">' +
+              '<input class="input" type="search" id="master-search-input" placeholder="Поиск мастера…" value="' + escapeAttr(masterSearch) + '" aria-label="Поиск мастера">' +
+              '<div class="master-list">' + listHtml + '</div>' +
+            '</div>' +
+            '<div>' + detailHtml + '</div>' +
+          '</div>';
+
+        // Wire master list & add buttons
+        const searchInput = document.getElementById('master-search-input');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            masterSearch = searchInput.value;
+            renderMastersTab();
+            const restored = document.getElementById('master-search-input');
+            if (restored) {
+              restored.focus();
+              restored.setSelectionRange(masterSearch.length, masterSearch.length);
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-select-master]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedMasterIdx = parseInt(btn.getAttribute('data-select-master'), 10);
+            deleteMasterArmedId = null;
+            renderMastersTab();
+          });
+        });
+
+        function addNewMaster() {
+          const idx = db.masters.length + 1;
+          db.masters.push({
+            id: 'master-' + Date.now(),
+            name: 'Новый мастер ' + idx,
+            category: 'Барбер',
+            reviews: '',
+            price: 1700,
+            img: 'img/master-ivan.webp',
+            cardDesc: 'Мужские стрижки, оформление бороды и укладка.',
+            spec: 'Мужские стрижки, классические и современные формы, оформление бороды.',
+            specialties: ['fade'],
+            skills: ['Стрижка', 'Борода', 'Укладка'],
+            note: 'Свободные окна и запись к мастеру — в YClients.',
+            works: [
+              {
+                src: 'img/look-1.webp',
+                title: 'Фейд и оформление бороды',
+                desc: 'Плавный переход и аккуратный контур бороды.'
+              }
+            ]
+          });
+          selectedMasterIdx = db.masters.length - 1;
+          deleteMasterArmedId = null;
+          persistDb('Добавлен новый мастер');
+          renderMastersTab();
+        }
+
+        const addBtn = document.getElementById('add-master-btn');
+        if (addBtn) addBtn.addEventListener('click', addNewMaster);
+        const addEmptyBtn = document.getElementById('add-master-empty-btn');
+        if (addEmptyBtn) addEmptyBtn.addEventListener('click', addNewMaster);
+
+        function getSelectedMaster() {
+          return db.masters[selectedMasterIdx] || null;
+        }
+
+        if (!selected) return;
+
+        // Move / delete master
+        document.querySelectorAll('[data-move-master]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const delta = parseInt(btn.getAttribute('data-move-master'), 10);
+            const targetIdx = selectedMasterIdx + delta;
+            if (targetIdx < 0 || targetIdx >= db.masters.length) return;
+            const item = db.masters.splice(selectedMasterIdx, 1)[0];
+            db.masters.splice(targetIdx, 0, item);
+            selectedMasterIdx = targetIdx;
+            persistDb('Порядок мастеров обновлён');
+            renderMastersTab();
+          });
+        });
+
+        const armDelBtn = document.getElementById('arm-delete-master-btn');
+        if (armDelBtn) {
+          armDelBtn.addEventListener('click', function () {
+            const cur = getSelectedMaster();
+            if (!cur) return;
+            deleteMasterArmedId = cur.id;
+            renderMastersTab();
+          });
+        }
+
+        const cancelDelBtn = document.getElementById('cancel-delete-master-btn');
+        if (cancelDelBtn) {
+          cancelDelBtn.addEventListener('click', function () {
+            deleteMasterArmedId = null;
+            renderMastersTab();
+          });
+        }
+
+        const confirmDelBtn = document.getElementById('confirm-delete-master-btn');
+        if (confirmDelBtn) {
+          confirmDelBtn.addEventListener('click', function () {
+            const cur = getSelectedMaster();
+            if (!cur) return;
+            const removedName = cur.name;
+            db.masters.splice(selectedMasterIdx, 1);
+            selectedMasterIdx = Math.max(0, selectedMasterIdx - 1);
+            deleteMasterArmedId = null;
+            persistDb('Мастер «' + removedName + '» удалён');
+            renderMastersTab();
+          });
+        }
+
+        // Master photo upload & preset
+        const masterPhotoUpload = document.getElementById('master-photo-upload');
+        if (masterPhotoUpload) {
+          masterPhotoUpload.addEventListener('change', function () {
+            const file = masterPhotoUpload.files && masterPhotoUpload.files[0];
+            if (!file) return;
+            compressImageFile(file, 720, function (err, dataUrl) {
+              if (err) { showToast(err.message, true); return; }
+              const cur = getSelectedMaster();
+              if (!cur) return;
+              cur.img = dataUrl;
+              persistDb('Фото мастера обновлено');
+              renderMastersTab();
+            });
+          });
+        }
+
+        const masterPreset = document.getElementById('master-photo-preset');
+        if (masterPreset) {
+          masterPreset.addEventListener('change', function () {
+            const cur = getSelectedMaster();
+            if (!cur || !masterPreset.value) return;
+            cur.img = masterPreset.value;
+            persistDb('Портрет выбран');
+            renderMastersTab();
+          });
+        }
+
+        // Master text & price fields (live-sync summary in place without tearing down DOM on blur)
+        function syncMasterSummaryDom() {
+          const cur = getSelectedMaster();
+          if (!cur) return;
+          const headingEl = document.getElementById('master-detail-heading');
+          if (headingEl) headingEl.textContent = cur.name;
+          const previewEl = document.getElementById('master-edit-preview');
+          if (previewEl) previewEl.src = cur.img;
+          const listItemEl = document.querySelector('[data-select-master="' + selectedMasterIdx + '"]');
+          if (listItemEl) {
+            const nameEl = listItemEl.querySelector('.master-list-name');
+            const metaEl = listItemEl.querySelector('.master-list-meta');
+            const avatarEl = listItemEl.querySelector('.master-list-avatar');
+            if (nameEl) nameEl.textContent = cur.name;
+            if (metaEl) metaEl.textContent = cur.category + ' · ' + store.formatPrice(cur.price);
+            if (avatarEl) {
+              avatarEl.src = cur.img;
+              avatarEl.alt = cur.name;
+            }
+          }
+        }
+
+        document.querySelectorAll('[data-master-field]').forEach(function (el) {
+          el.addEventListener('input', function () {
+            const cur = getSelectedMaster();
+            if (!cur) return;
+            const key = el.getAttribute('data-master-field');
+            if (key === 'price') {
+              const parsed = parseInt(el.value || '1700', 10);
+              if (parsed > 0) cur.price = parsed;
+            } else {
+              cur[key] = el.value;
+            }
+            persistDb();
+            syncMasterSummaryDom();
+          });
+          el.addEventListener('change', function () {
+            const cur = getSelectedMaster();
+            if (!cur) return;
+            const key = el.getAttribute('data-master-field');
+            if (key === 'price') {
+              cur.price = Math.max(100, parseInt(el.value || '1700', 10) || 1700);
+              el.value = String(cur.price);
+            } else {
+              cur[key] = el.value;
+            }
+            persistDb();
+            syncMasterSummaryDom();
+          });
+        });
+
+        const skillsInput = document.querySelector('[data-master-skills]');
+        if (skillsInput) {
+          skillsInput.addEventListener('input', function () {
+            const cur = getSelectedMaster();
+            if (!cur) return;
+            cur.skills = skillsInput.value
+              .split(',')
+              .map(function (s) { return s.trim(); })
+              .filter(Boolean);
+            persistDb();
+          });
+        }
+
+        document.querySelectorAll('[data-master-spec-tag]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            const cur = getSelectedMaster();
+            if (!cur) return;
+            const tag = cb.getAttribute('data-master-spec-tag');
+            const list = cur.specialties || [];
+            const idx = list.indexOf(tag);
+            if (cb.checked && idx === -1) list.push(tag);
+            if (!cb.checked && idx !== -1) list.splice(idx, 1);
+            cur.specialties = list;
+            persistDb();
+          });
+        });
+
+        // Master portfolio works CRUD (up to 10)
+        const addWorkBtn = document.getElementById('add-work-btn');
+        if (addWorkBtn) {
+          addWorkBtn.addEventListener('click', function () {
+            const cur = getSelectedMaster();
+            if (!cur || (cur.works || []).length >= store.MAX_MASTER_WORKS) return;
+            cur.works = cur.works || [];
+            cur.works.push({
+              src: 'img/look-1.webp',
+              title: 'Новая работа',
+              desc: 'Описание стрижки и укладки для клиента.'
+            });
+            persistDb('Добавлен пример работы');
+            renderMastersTab();
+          });
+        }
+
+        document.querySelectorAll('[data-upload-work]').forEach(function (inputEl) {
+          inputEl.addEventListener('change', function () {
+            const wIdx = parseInt(inputEl.getAttribute('data-upload-work'), 10);
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            compressImageFile(file, 900, function (err, dataUrl) {
+              if (err) { showToast(err.message, true); return; }
+              const cur = getSelectedMaster();
+              if (!cur || !cur.works || !cur.works[wIdx]) return;
+              cur.works[wIdx].src = dataUrl;
+              persistDb('Фото работы обновлено');
+              renderMastersTab();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-work-preset]').forEach(function (selEl) {
+          selEl.addEventListener('change', function () {
+            const cur = getSelectedMaster();
+            if (!cur || !selEl.value) return;
+            const wIdx = parseInt(selEl.getAttribute('data-work-preset'), 10);
+            if (!cur.works || !cur.works[wIdx]) return;
+            cur.works[wIdx].src = selEl.value;
+            persistDb('Фото работы выбрано');
+            renderMastersTab();
+          });
+        });
+
+        document.querySelectorAll('[data-work-field]').forEach(function (fieldEl) {
+          function syncWorkField() {
+            const cur = getSelectedMaster();
+            if (!cur || !cur.works) return;
+            const key = fieldEl.getAttribute('data-work-field');
+            const wIdx = parseInt(fieldEl.getAttribute('data-widx'), 10);
+            if (!cur.works[wIdx]) return;
+            cur.works[wIdx][key] = fieldEl.value;
+            persistDb();
+            if (key === 'src') {
+              const row = document.querySelector('.work-row[data-work-idx="' + wIdx + '"] .work-row-thumb');
+              if (row) row.src = fieldEl.value || 'img/look-1.webp';
+            }
+          }
+          fieldEl.addEventListener('input', syncWorkField);
+          fieldEl.addEventListener('change', syncWorkField);
+        });
+
+        document.querySelectorAll('[data-move-work]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const cur = getSelectedMaster();
+            if (!cur || !cur.works) return;
+            const parts = btn.getAttribute('data-move-work').split(':');
+            const wIdx = parseInt(parts[0], 10);
+            const delta = parseInt(parts[1], 10);
+            const target = wIdx + delta;
+            if (target < 0 || target >= cur.works.length) return;
+            const item = cur.works.splice(wIdx, 1)[0];
+            cur.works.splice(target, 0, item);
+            persistDb('Порядок работ обновлён');
+            renderMastersTab();
+          });
+        });
+
+        document.querySelectorAll('[data-delete-work]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const cur = getSelectedMaster();
+            if (!cur || !cur.works) return;
+            const wIdx = parseInt(btn.getAttribute('data-delete-work'), 10);
+            cur.works.splice(wIdx, 1);
+            persistDb('Работа удалена');
+            renderMastersTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 2. SERVICES & PRICES
+      // =========================================================================
+      function renderServicesTab() {
+        const allGroups = []
+          .concat(db.services.left.map(function (g, i) { return { col: 'left', gIdx: i, group: g }; }))
+          .concat(db.services.right.map(function (g, i) { return { col: 'right', gIdx: i, group: g }; }));
+
+        const query = serviceSearch.trim().toLowerCase();
+
+        const groupsHtml = allGroups.map(function (entry) {
+          const g = entry.group;
+          const visibleItems = g.items
+            .map(function (item, iIdx) { return { item: item, iIdx: iIdx }; })
+            .filter(function (row) {
+              if (!query) return true;
+              return row.item.name.toLowerCase().includes(query) || (row.item.desc || '').toLowerCase().includes(query);
+            });
+
+          const rowsHtml = !visibleItems.length
+            ? '<div class="empty-state"><span>В этом разделе нет услуг' + (query ? ' по поиску' : '') + '</span></div>'
+            : visibleItems.map(function (row) {
+                const it = row.item;
+                const iIdx = row.iIdx;
+                const iconOptions = store.SERVICE_ICON_OPTIONS.map(function (opt) {
+                  return '<option value="' + escapeAttr(opt.value) + '"' + (opt.value === it.icon ? ' selected' : '') + '>' + escapeHtml(opt.label) + '</option>';
+                }).join('');
+
+                return (
+                  '<div class="service-edit-row">' +
+                    '<div>' +
+                      '<label class="field-label">Иконка</label>' +
+                      '<select class="select" data-svc-col="' + entry.col + '" data-svc-g="' + entry.gIdx + '" data-svc-i="' + iIdx + '" data-svc-k="icon">' + iconOptions + '</select>' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Название услуги</label>' +
+                      '<input class="input" type="text" data-svc-col="' + entry.col + '" data-svc-g="' + entry.gIdx + '" data-svc-i="' + iIdx + '" data-svc-k="name" value="' + escapeAttr(it.name) + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Цена от (₽)</label>' +
+                      '<input class="input tabular" type="number" min="100" step="50" data-svc-col="' + entry.col + '" data-svc-g="' + entry.gIdx + '" data-svc-i="' + iIdx + '" data-svc-k="price" value="' + escapeAttr(it.price) + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Описание (необязательно)</label>' +
+                      '<input class="input" type="text" data-svc-col="' + entry.col + '" data-svc-g="' + entry.gIdx + '" data-svc-i="' + iIdx + '" data-svc-k="desc" value="' + escapeAttr(it.desc || '') + '" placeholder="Короткое пояснение">' +
+                    '</div>' +
+                    '<div class="inline-actions" style="padding-top:18px;">' +
+                      '<button type="button" class="btn btn--sm" data-move-svc="' + entry.col + ':' + entry.gIdx + ':' + iIdx + ':-1"' + (iIdx === 0 ? ' disabled' : '') + ' aria-label="Выше">↑</button>' +
+                      '<button type="button" class="btn btn--sm" data-move-svc="' + entry.col + ':' + entry.gIdx + ':' + iIdx + ':1"' + (iIdx === g.items.length - 1 ? ' disabled' : '') + ' aria-label="Ниже">↓</button>' +
+                      '<button type="button" class="btn btn--sm btn--danger" data-del-svc="' + entry.col + ':' + entry.gIdx + ':' + iIdx + '">Удалить</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('');
+
+          return (
+            '<div class="panel">' +
+              '<div class="service-group-head">' +
+                '<div style="flex:1;min-width:220px;">' +
+                  '<label class="field-label">Заголовок группы услуг</label>' +
+                  '<input class="input" type="text" data-grp-col="' + entry.col + '" data-grp-g="' + entry.gIdx + '" value="' + escapeAttr(g.title) + '">' +
+                '</div>' +
+                '<button type="button" class="btn btn--primary btn--sm" data-add-svc="' + entry.col + ':' + entry.gIdx + '">+ Добавить услугу</button>' +
+              '</div>' +
+              '<div class="service-rows">' + rowsHtml + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Услуги и цены</h1>' +
+              '<p class="section-subtitle">Меняйте названия, минимальные цены, описания или добавляйте новые позиции.</p>' +
+            '</div>' +
+            '<input class="input" style="max-width:280px;" type="search" id="service-search-input" placeholder="Поиск услуги…" value="' + escapeAttr(serviceSearch) + '" aria-label="Поиск услуги">' +
+          '</div>' +
+          '<div class="service-groups-stack">' + groupsHtml + '</div>';
+
+        const svcSearchEl = document.getElementById('service-search-input');
+        if (svcSearchEl) {
+          svcSearchEl.addEventListener('input', function () {
+            serviceSearch = svcSearchEl.value;
+            renderServicesTab();
+            const restored = document.getElementById('service-search-input');
+            if (restored) {
+              restored.focus();
+              restored.setSelectionRange(serviceSearch.length, serviceSearch.length);
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-grp-col]').forEach(function (inputEl) {
+          inputEl.addEventListener('input', function () {
+            const col = inputEl.getAttribute('data-grp-col');
+            const gIdx = parseInt(inputEl.getAttribute('data-grp-g'), 10);
+            db.services[col][gIdx].title = inputEl.value.trim() || 'УСЛУГИ';
+            persistDb();
+          });
+        });
+
+        document.querySelectorAll('[data-svc-k]').forEach(function (el) {
+          function syncServiceField() {
+            const col = el.getAttribute('data-svc-col');
+            const gIdx = parseInt(el.getAttribute('data-svc-g'), 10);
+            const iIdx = parseInt(el.getAttribute('data-svc-i'), 10);
+            const key = el.getAttribute('data-svc-k');
+            const item = db.services[col][gIdx].items[iIdx];
+            if (key === 'price') {
+              const val = parseInt(el.value || '1000', 10);
+              if (val > 0) item.price = val;
+            } else {
+              item[key] = el.value;
+            }
+            persistDb();
+          }
+          el.addEventListener('input', syncServiceField);
+          el.addEventListener('change', syncServiceField);
+        });
+
+        document.querySelectorAll('[data-add-svc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-add-svc').split(':');
+            const col = parts[0];
+            const gIdx = parseInt(parts[1], 10);
+            db.services[col][gIdx].items.push({
+              id: 'svc-' + Date.now(),
+              name: 'Новая услуга',
+              price: 1500,
+              icon: col === 'right' ? 'chair' : 'scissors',
+              desc: ''
+            });
+            persistDb('Услуга добавлена');
+            renderServicesTab();
+          });
+        });
+
+        document.querySelectorAll('[data-move-svc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-move-svc').split(':');
+            const col = parts[0];
+            const gIdx = parseInt(parts[1], 10);
+            const iIdx = parseInt(parts[2], 10);
+            const delta = parseInt(parts[3], 10);
+            const items = db.services[col][gIdx].items;
+            const target = iIdx + delta;
+            if (target < 0 || target >= items.length) return;
+            const row = items.splice(iIdx, 1)[0];
+            items.splice(target, 0, row);
+            persistDb('Порядок услуг обновлён');
+            renderServicesTab();
+          });
+        });
+
+        document.querySelectorAll('[data-del-svc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-del-svc').split(':');
+            const col = parts[0];
+            const gIdx = parseInt(parts[1], 10);
+            const iIdx = parseInt(parts[2], 10);
+            db.services[col][gIdx].items.splice(iIdx, 1);
+            persistDb('Услуга удалена');
+            renderServicesTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 3. LOOKBOOK ("РАБОТЫ И ПРОСТРАНСТВО")
+      // =========================================================================
+      function renderLookbookTab() {
+        const cardsHtml = !db.lookbook.length
+          ? '<div class="empty-state"><p>Галерея «Работы и пространство» пуста.</p><button type="button" class="btn btn--primary" id="add-look-empty-btn">+ Добавить фото</button></div>'
+          : '<div class="lookbook-admin-grid">' +
+            db.lookbook.map(function (item, idx) {
+              return (
+                '<div class="lookbook-admin-card">' +
+                  '<div class="lookbook-admin-head">' +
+                    '<span class="work-row-index tabular">Позиция ' + String(idx + 1).padStart(2, '0') + '</span>' +
+                    '<div class="inline-actions">' +
+                      '<button type="button" class="btn btn--sm" data-move-look="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Раньше">↑</button>' +
+                      '<button type="button" class="btn btn--sm" data-move-look="' + idx + ':1"' + (idx === db.lookbook.length - 1 ? ' disabled' : '') + ' aria-label="Позже">↓</button>' +
+                      '<button type="button" class="btn btn--sm btn--danger" data-del-look="' + idx + '">Удалить</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="media-editor">' +
+                    '<div class="media-preview media-preview--square"><img src="' + escapeAttr(item.src) + '" alt="' + escapeAttr(item.alt) + '"></div>' +
+                    '<div class="media-controls">' +
+                      '<div class="media-buttons">' +
+                        '<label class="btn btn--sm" tabindex="0"><span>Загрузить фото</span><input type="file" accept="image/*" class="file-input-hidden" data-upload-look="' + idx + '"></label>' +
+                        '<select class="select" style="width:auto;min-width:170px;" data-look-preset="' + idx + '">' + buildPresetOptionsHtml(item.src) + '</select>' +
+                      '</div>' +
+                      '<input class="input" type="text" data-look-field="src" data-lidx="' + idx + '" value="' + escapeAttr(item.src) + '" placeholder="Путь к файлу">' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="form-grid">' +
+                    '<div>' +
+                      '<label class="field-label">Подпись в галерее</label>' +
+                      '<input class="input" type="text" data-look-field="caption" data-lidx="' + idx + '" value="' + escapeAttr(item.caption) + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Описание для поисковиков (alt)</label>' +
+                      '<input class="input" type="text" data-look-field="alt" data-lidx="' + idx + '" value="' + escapeAttr(item.alt) + '">' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Работы и пространство</h1>' +
+              '<p class="section-subtitle">Управляйте фотографиями и подписями в разделе галереи и лайтбокса.</p>' +
+            '</div>' +
+            '<button type="button" class="btn btn--primary" id="add-look-btn">+ Добавить фото</button>' +
+          '</div>' +
+          cardsHtml;
+
+        function addLookItem() {
+          const num = db.lookbook.length + 1;
+          db.lookbook.push({
+            id: 'look-' + Date.now(),
+            src: 'img/look-1.webp',
+            caption: 'Новая работа ' + num,
+            alt: 'Новая работа — MMC Барбершоп'
+          });
+          persistDb('Фото добавлено в галерею');
+          renderLookbookTab();
+        }
+
+        const addLookBtn = document.getElementById('add-look-btn');
+        if (addLookBtn) addLookBtn.addEventListener('click', addLookItem);
+        const addLookEmpty = document.getElementById('add-look-empty-btn');
+        if (addLookEmpty) addLookEmpty.addEventListener('click', addLookItem);
+
+        document.querySelectorAll('[data-upload-look]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const idx = parseInt(inp.getAttribute('data-upload-look'), 10);
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            compressImageFile(file, 1080, function (err, dataUrl) {
+              if (err) { showToast(err.message, true); return; }
+              db.lookbook[idx].src = dataUrl;
+              persistDb('Фото в галерее обновлено');
+              renderLookbookTab();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-look-preset]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            if (!sel.value) return;
+            const idx = parseInt(sel.getAttribute('data-look-preset'), 10);
+            db.lookbook[idx].src = sel.value;
+            persistDb('Фото выбрано');
+            renderLookbookTab();
+          });
+        });
+
+        document.querySelectorAll('[data-look-field]').forEach(function (inp) {
+          function syncLookField() {
+            const key = inp.getAttribute('data-look-field');
+            const idx = parseInt(inp.getAttribute('data-lidx'), 10);
+            db.lookbook[idx][key] = inp.value;
+            persistDb();
+            if (key === 'src') {
+              const card = inp.closest('.lookbook-admin-card');
+              const img = card ? card.querySelector('.media-preview img') : null;
+              if (img) img.src = inp.value || 'img/look-1.webp';
+            }
+          }
+          inp.addEventListener('input', syncLookField);
+          inp.addEventListener('change', syncLookField);
+        });
+
+        document.querySelectorAll('[data-move-look]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-move-look').split(':');
+            const idx = parseInt(parts[0], 10);
+            const delta = parseInt(parts[1], 10);
+            const target = idx + delta;
+            if (target < 0 || target >= db.lookbook.length) return;
+            const item = db.lookbook.splice(idx, 1)[0];
+            db.lookbook.splice(target, 0, item);
+            persistDb('Порядок галереи обновлён');
+            renderLookbookTab();
+          });
+        });
+
+        document.querySelectorAll('[data-del-look]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-del-look'), 10);
+            db.lookbook.splice(idx, 1);
+            persistDb('Фото удалено из галереи');
+            renderLookbookTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 4. CONTACTS & FOOTER
+      // =========================================================================
+      function renderContactsTab() {
+        const c = db.contacts;
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Контакты и низ страницы</h1>' +
+              '<p class="section-subtitle">Обновление адреса, телефона, графика работы и ссылок на мессенджеры.</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel" style="max-width:860px;">' +
+            '<h2 class="works-title" style="margin-bottom:16px;">Адрес и телефон</h2>' +
+            '<div class="form-grid form-grid--3">' +
+              '<div>' +
+                '<label class="field-label" for="c-city">Город</label>' +
+                '<input id="c-city" class="input" type="text" data-contact-field="city" value="' + escapeAttr(c.city) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-street">Улица и дом</label>' +
+                '<input id="c-street" class="input" type="text" data-contact-field="street" value="' + escapeAttr(c.street) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-phone">Номер телефона</label>' +
+                '<input id="c-phone" class="input tabular" type="text" data-contact-field="phone" value="' + escapeAttr(c.phone) + '">' +
+              '</div>' +
+            '</div>' +
+
+            '<hr class="editor-divider">' +
+
+            '<h2 class="works-title" style="margin-bottom:16px;">Часы работы</h2>' +
+            '<div class="form-grid form-grid--3">' +
+              '<div>' +
+                '<label class="field-label" for="c-hlabel">Заголовок (внизу сайта)</label>' +
+                '<input id="c-hlabel" class="input" type="text" data-contact-field="hoursLabel" value="' + escapeAttr(c.hoursLabel) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-hval">Время работы (внизу сайта)</label>' +
+                '<input id="c-hval" class="input tabular" type="text" data-contact-field="hoursValue" value="' + escapeAttr(c.hoursValue) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-hshort">Короткая строка (под первым экраном)</label>' +
+                '<input id="c-hshort" class="input tabular" type="text" data-contact-field="heroHoursShort" value="' + escapeAttr(c.heroHoursShort) + '">' +
+              '</div>' +
+            '</div>' +
+
+            '<hr class="editor-divider">' +
+
+            '<h2 class="works-title" style="margin-bottom:16px;">Соцсети и мессенджеры</h2>' +
+            '<div class="form-grid form-grid--3">' +
+              '<div>' +
+                '<label class="field-label" for="c-tg">Telegram (ссылка)</label>' +
+                '<input id="c-tg" class="input" type="url" data-contact-field="telegramUrl" value="' + escapeAttr(c.telegramUrl) + '" placeholder="https://t.me/...">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-vk">ВКонтакте (ссылка)</label>' +
+                '<input id="c-vk" class="input" type="url" data-contact-field="vkUrl" value="' + escapeAttr(c.vkUrl) + '" placeholder="https://vk.com/...">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="c-max">MAX (ссылка)</label>' +
+                '<input id="c-max" class="input" type="url" data-contact-field="maxUrl" value="' + escapeAttr(c.maxUrl) + '" placeholder="https://max.ru/...">' +
+              '</div>' +
+            '</div>' +
+            '<p class="field-hint" style="margin-top:10px;">Если оставить ссылку на соцсеть пустой, кнопка скроется внизу сайта.</p>' +
+          '</div>';
+
+        document.querySelectorAll('[data-contact-field]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const key = inp.getAttribute('data-contact-field');
+            db.contacts[key] = inp.value;
+            persistDb();
+          });
+        });
+      }
+
+      function renderSecurityTab() {
+        const isEnv = authSource === 'env';
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Безопасность и доступ</h1>' +
+              '<p class="section-subtitle">Управление паролем для входа в скрытую админ-панель.</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="panel" style="max-width:540px;">' +
+            (isEnv
+              ? '<h2 class="works-title" style="margin-bottom:8px;">Пароль задан в настройках сервера</h2>' +
+                '<p class="section-subtitle">Вход сейчас проверяется по секретной переменной <span class="tabular">ADMIN_PASSCODE</span>. Чтобы сменить пароль, обновите значение <span class="tabular">ADMIN_PASSCODE</span> в панели секретов или переменных окружения сервера.</p>'
+              : '<h2 class="works-title" style="margin-bottom:14px;">Сменить пароль администратора</h2>' +
+                '<form class="auth-form" id="change-password-form">' +
+                  '<div>' +
+                    '<label class="field-label" for="sec-cur-pass">Текущий пароль</label>' +
+                    '<input id="sec-cur-pass" class="input" type="password" autocomplete="current-password" required>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label" for="sec-new-pass">Новый пароль (от 4 символов)</label>' +
+                    '<input id="sec-new-pass" class="input" type="password" autocomplete="new-password" minlength="4" maxlength="128" required>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label" for="sec-new-pass-2">Повторите новый пароль</label>' +
+                    '<input id="sec-new-pass-2" class="input" type="password" autocomplete="new-password" minlength="4" maxlength="128" required>' +
+                  '</div>' +
+                  '<div><button type="submit" class="btn btn--primary">Обновить пароль</button></div>' +
+                '</form>') +
+          '</div>';
+
+        const changeForm = document.getElementById('change-password-form');
+        if (changeForm) {
+          changeForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const cur = document.getElementById('sec-cur-pass').value;
+            const next1 = document.getElementById('sec-new-pass').value;
+            const next2 = document.getElementById('sec-new-pass-2').value;
+            if (next1 !== next2) {
+              showToast('Новые пароли не совпадают.', true);
+              return;
+            }
+            const res = await apiFetch('api/admin/auth/password', {
+              method: 'POST',
+              body: JSON.stringify({ currentPassword: cur, newPassword: next1 })
+            });
+            const payload = await res.json().catch(function () { return {}; });
+            if (!res.ok) {
+              showToast(payload.error || 'Не удалось обновить пароль.', true);
+              return;
+            }
+            changeForm.reset();
+            showToast('Пароль администратора обновлён', false);
+          });
+        }
+      }
+
+      // =========================================================================
+      // AUTHENTICATION LIFECYCLE
+      // =========================================================================
+      async function unlockAdminSession(token, source) {
+        authToken = token;
+        authSource = source || 'local';
+        try {
+          const res = await apiFetch('api/content', { method: 'GET' });
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload && payload.data) {
+              db = store.saveData(payload.data);
+            }
+          }
+        } catch (_) {
+          db = store.loadData();
+        }
+        setAuthError('');
+        authGateEl.hidden = true;
+        adminShellEl.hidden = false;
+        saveStatusEl.textContent = 'Синхронизировано';
+        updateCounts();
+        renderActiveTab();
+      }
+
+      async function initAuthStatus() {
+        try {
+          const res = await apiFetch('api/admin/auth/status', { method: 'GET' });
+          const ctype = res.headers.get('content-type') || '';
+          if (!res.ok || ctype.indexOf('application/json') === -1) {
+            authModeBadgeEl.textContent = 'Нет сервера';
+            authHeadingEl.textContent = 'Требуется серверный запуск';
+            authDescEl.textContent = 'Авторизация и сохранение изменений для всех гостей работают на сервере Node.js. Запустите проект командой npm start — на чистой статике (GitHub Pages) вход по паролю не может быть безопасно проверен.';
+            authFormEl.hidden = true;
+            return;
+          }
+          const status = await res.json();
+          authSource = status.source || 'unclaimed';
+          authFormEl.hidden = false;
+          if (!status.configured) {
+            isSetupMode = true;
+            authModeBadgeEl.textContent = 'Первый вход';
+            authHeadingEl.textContent = 'Создайте доступ в админку';
+            authDescEl.textContent = 'Задайте логин и пароль один раз для защиты панели (для демонстрации можно указать admin / admin). Данные сохранятся на сервере в зашифрованном виде.';
+            authPasswordInput.setAttribute('autocomplete', 'new-password');
+            authConfirmWrap.hidden = false;
+            authPasswordConfirm.required = true;
+            authSubmitBtn.textContent = 'Создать доступ и войти';
+          } else {
+            isSetupMode = false;
+            authModeBadgeEl.textContent = authSource === 'env' ? 'Секрет сервера' : 'Защищено';
+            authHeadingEl.textContent = 'Вход в панель управления';
+            authDescEl.textContent = 'Введите логин и пароль администратора для редактирования мастеров, цен, галереи и контактов.';
+            authPasswordInput.setAttribute('autocomplete', 'current-password');
+            authConfirmWrap.hidden = true;
+            authPasswordConfirm.required = false;
+            authSubmitBtn.textContent = 'Войти';
+          }
+        } catch (_) {
+          authModeBadgeEl.textContent = 'Офлайн';
+          setAuthError('Не удалось подключиться к серверу авторизации.');
+        }
+      }
+
+      authFormEl.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        setAuthError('');
+        const username = authUsernameInput.value.trim();
+        const password = authPasswordInput.value;
+        if (username.length < 3) {
+          setAuthError('Логин должен содержать минимум 3 символа.');
+          return;
+        }
+        if (isSetupMode) {
+          const confirm = authPasswordConfirm.value;
+          if (password.trim().length < 4) {
+            setAuthError('Пароль должен содержать минимум 4 символа.');
+            return;
+          }
+          if (password !== confirm) {
+            setAuthError('Пароли не совпадают.');
+            return;
+          }
+        }
+
+        authSubmitBtn.disabled = true;
+        try {
+          const endpoint = isSetupMode ? 'api/admin/auth/setup' : 'api/admin/auth/login';
+          const res = await apiFetch(endpoint, {
+            method: 'POST',
+            body: JSON.stringify({ username: username, password: password })
+          });
+          const payload = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            setAuthError(payload.error || 'Не удалось выполнить вход.');
+            if (res.status === 409) {
+              initAuthStatus();
+            }
+            return;
+          }
+          await unlockAdminSession(payload.token, payload.source);
+        } catch (_) {
+          setAuthError('Ошибка сети при проверке пароля.');
+        } finally {
+          authSubmitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', async function () {
+        try {
+          await apiFetch('api/admin/auth/logout', { method: 'POST' });
+        } catch (_) {}
+        lockToAuthGate('');
+      });
+
+      // =========================================================================
+      // GLOBAL CONTROLS (TABS, SAVE, EXPORT/IMPORT, RESET)
+      // =========================================================================
+      document.querySelectorAll('.nav-tab[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeTab = btn.getAttribute('data-tab');
+          renderActiveTab();
+        });
+      });
+
+      document.getElementById('save-now-btn').addEventListener('click', function () {
+        persistDb('Изменения сохранены и применены на сайте', true);
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', function () {
+        const jsonText = store.exportJson(db);
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'mmc-barbershop-db.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Файл базы данных mmc-barbershop-db.json скачан', false);
+      });
+
+      const importInput = document.getElementById('import-json-input');
+      document.getElementById('import-json-btn').addEventListener('click', function () {
+        importInput.value = '';
+        importInput.click();
+      });
+
+      importInput.addEventListener('change', function () {
+        const file = importInput.files && importInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            db = store.parseImportedJson(String(reader.result || ''));
+            selectedMasterIdx = 0;
+            persistDb('База успешно загружена из JSON', true);
+            renderActiveTab();
+          } catch (err) {
+            showToast(err.message || 'Ошибка чтения JSON', true);
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      const resetBtn = document.getElementById('reset-db-btn');
+      resetBtn.addEventListener('click', async function () {
+        if (!resetConfirmArmed) {
+          resetConfirmArmed = true;
+          resetBtn.textContent = 'Подтвердить сброс?';
+          if (resetConfirmTimer) window.clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = window.setTimeout(function () {
+            resetConfirmArmed = false;
+            resetBtn.textContent = 'Сбросить по умолчанию';
+          }, 4000);
+          return;
+        }
+        resetConfirmArmed = false;
+        if (resetConfirmTimer) window.clearTimeout(resetConfirmTimer);
+        resetBtn.textContent = 'Сбросить по умолчанию';
+
+        try {
+          const res = await apiFetch('api/admin/reset', { method: 'POST' });
+          if (res.status === 401) {
+            lockToAuthGate('Сессия истекла. Войдите снова.');
+            return;
+          }
+          const payload = await res.json().catch(function () { return {}; });
+          db = payload && payload.data ? store.normalizeData(payload.data) : store.resetData();
+        } catch (_) {
+          db = store.resetData();
+        }
+        store.resetData();
+        selectedMasterIdx = 0;
+        saveStatusEl.classList.remove('is-error');
+        saveStatusEl.textContent = 'Сброшено к исходным данным';
+        updateCounts();
+        renderActiveTab();
+        showToast('Восстановлены исходные данные сайта', false);
+      });
+
+      initAuthStatus();
+    })();
+  </script>
+</body>
+</html>
