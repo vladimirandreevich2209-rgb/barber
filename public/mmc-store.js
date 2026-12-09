@@ -21,7 +21,16 @@
     { label: 'Мужская завивка', src: 'img/look-2.webp' },
     { label: 'Текстурный кроп', src: 'img/look-4.webp' },
     { label: 'Королевское бритьё', src: 'img/look-5.webp' },
-    { label: 'Интерьер зала', src: 'img/hero-interior.webp' }
+    { label: 'Интерьер зала (кресла)', src: 'img/hero-interior.webp' },
+    { label: 'Фасад Mari Men\'s Cuts', src: 'img/space-facade.webp' },
+    { label: 'Зона ожидания и Xbox', src: 'img/space-lounge.webp' },
+    { label: 'Инструменты JRL', src: 'img/space-tools.webp' },
+    { label: 'Стойка ресепшн', src: 'img/space-reception.webp' },
+    { label: 'Подарочный сертификат', src: 'img/showcase-gift.webp' },
+    { label: 'Стайлинг Morgan\'s', src: 'img/showcase-morgans.webp' },
+    { label: 'Тоники Reuzel', src: 'img/showcase-reuzel.webp' },
+    { label: 'Лосьон Proraso', src: 'img/showcase-proraso.webp' },
+    { label: 'Витрина Morgan\'s и масел', src: 'img/showcase-vitrine.webp' }
   ];
 
   var SERVICE_ICON_OPTIONS = [
@@ -327,8 +336,8 @@
       {
         id: 'look-3',
         src: 'img/hero-interior.webp',
-        alt: 'Интерьер MMC Барбершоп в Находке',
-        caption: 'Интерьер MMC'
+        alt: 'Рабочий зал MMC Барбершоп с красными креслами в Находке',
+        caption: 'Рабочий зал MMC'
       },
       {
         id: 'look-4',
@@ -341,6 +350,24 @@
         src: 'img/look-5.webp',
         alt: 'Бритьё опасной бритвой в MMC Барбершоп',
         caption: 'Бритьё'
+      },
+      {
+        id: 'look-6',
+        src: 'img/space-lounge.webp',
+        alt: 'Зона ожидания с кожаным диваном, ТВ и Xbox в MMC Барбершоп',
+        caption: 'Зона ожидания и Xbox'
+      },
+      {
+        id: 'look-7',
+        src: 'img/space-facade.webp',
+        alt: 'Вывеска Mari Men\'s Cuts на ул. Комсомольской, 32Б в Находке',
+        caption: 'Фасад на Комсомольской, 32Б'
+      },
+      {
+        id: 'look-8',
+        src: 'img/space-tools.webp',
+        alt: 'Профессиональные машинки и триммеры JRL на рабочем месте барбера',
+        caption: 'Инструмент барберов JRL'
       }
     ],
     contacts: {
@@ -353,7 +380,105 @@
       telegramUrl: 'https://t.me/',
       vkUrl: 'https://vk.com/',
       maxUrl: 'https://max.ru/'
-    }
+    },
+    inclusions: [
+      {
+        id: 'inc-1',
+        title: 'Консультация барбера',
+        desc: 'Подбираем форму с учётом роста волос и утренней укладки.'
+      },
+      {
+        id: 'inc-2',
+        title: 'Мытьё головы и уход',
+        desc: 'Очищение шампунем и кондиционером до и после стрижки.'
+      },
+      {
+        id: 'inc-3',
+        title: 'Доработка контуров и сушка',
+        desc: 'Окантовка триммером и укладка феном; борода и опасная бритва — по прайсу отдельно.'
+      },
+      {
+        id: 'inc-4',
+        title: 'Кофе и зона ожидания',
+        desc: 'Зерновой кофе, напитки и игровая приставка перед визитом.'
+      }
+    ],
+    reviews: [
+      {
+        id: 'rev-1',
+        author: 'Сергей',
+        source: '2ГИС',
+        rating: '5.0',
+        master: 'Марина',
+        visit: 'Мужская стрижка',
+        text: '«Хороший салон, приятная обстановка, приветливый персонал, компетентный мастер — делали стрижку с Мариной, всё очень понравилось.»'
+      },
+      {
+        id: 'rev-2',
+        author: 'Гость барбершопа',
+        source: '2ГИС',
+        rating: '5.0',
+        master: 'Иван',
+        visit: 'Исправление стрижки',
+        text: '«Записался в тот же день к Ивану после неудачной стрижки в другом месте. Мастер смело взялся исправить ситуацию и спас форму — теперь хожу только к Ивану.»'
+      },
+      {
+        id: 'rev-3',
+        author: 'Гость барбершопа',
+        source: '2ГИС',
+        rating: '5.0',
+        master: 'Александр',
+        visit: 'Текстурная стрижка и укладка',
+        text: '«Был у мастера Александра. Сделал всё отлично, красивую текстуру, дал понятные рекомендации по укладке и полезные советы по уходу.»'
+      },
+      {
+        id: 'rev-4',
+        author: 'Постоянный гость',
+        source: '2ГИС',
+        rating: '5.0',
+        master: 'Ирина и Виктория',
+        visit: 'Удлинённый цезарь и кроп',
+        text: '«Был у разных мастеров — у Ирины и Виктории. Стрижки были разные: удлинённый цезарь и кроп, но результат и атмосфера понравились у обеих.»'
+      }
+    ],
+    showcase: [
+      {
+        id: 'item-gift',
+        kicker: 'Подарок · в зале и онлайн',
+        title: 'Подарочный сертификат MMC',
+        priceLabel: 'от 1 700 ₽',
+        desc: 'На любую услугу или фиксированный номинал: плотный чёрный конверт с сургучной печатью у администратора.',
+        src: 'img/showcase-gift.webp',
+        alt: 'Подарочный сертификат MMC Барбершоп в чёрном конверте с сургучной печатью'
+      },
+      {
+        id: 'item-morgans',
+        kicker: 'Стайлинг · Великобритания',
+        title: 'Morgan\'s: глина, паста и фибра',
+        priceLabel: 'в наличии в зале',
+        desc: 'Texture Clay с плотной матовой фиксацией, пластичный Styling Fibre и матовая паста Matt Paste с нотами апельсина.',
+        src: 'img/showcase-morgans.webp',
+        alt: 'Баночки стайлинга Morgan\'s Texture Clay, Styling Fibre и Matt Paste в наличии в MMC'
+      },
+      {
+        id: 'item-reuzel',
+        kicker: 'Тоники · Нидерланды',
+        title: 'Reuzel Grooming & Hair Tonic',
+        priceLabel: 'в наличии в зале',
+        desc: 'Grooming Tonic для объёма и фиксации при укладке феном и классический освежающий Hair Tonic для тонизации кожи головы.',
+        src: 'img/showcase-reuzel.webp',
+        alt: 'Тоники для укладки и волос Reuzel Grooming Tonic и Hair Tonic в витрине MMC'
+      },
+      {
+        id: 'item-proraso',
+        kicker: 'Уход · Италия',
+        title: 'Proraso & уход после бритья',
+        priceLabel: 'в наличии в зале',
+        desc: 'Классический итальянский лосьон Proraso с эвкалиптом и ментолом, а также помады Morgan\'s и сыворотки на витрине.',
+        src: 'img/showcase-proraso.webp',
+        alt: 'Лосьон после бритья Proraso Firenze с эвкалиптом и ментолом в MMC Барбершоп'
+      }
+    ]
   };
 
   function clone(value) {
@@ -538,6 +663,66 @@
     };
   }
 
+  function normalizeInclusions(rawList) {
+    if (!Array.isArray(rawList)) {
+      return clone(DEFAULT_DATA.inclusions);
+    }
+    return rawList
+      .filter(function (item) {
+        return item && String(item.title || '').trim().length > 0;
+      })
+      .map(function (item, idx) {
+        return {
+          id: String(item.id || ('inc-' + (idx + 1))),
+          title: String(item.title).trim(),
+          desc: String(item.desc || '').trim()
+        };
+      });
+  }
+
+  function normalizeReviews(rawList) {
+    if (!Array.isArray(rawList)) {
+      return clone(DEFAULT_DATA.reviews);
+    }
+    return rawList
+      .filter(function (item) {
+        return item && String(item.text || '').trim().length > 0;
+      })
+      .map(function (item, idx) {
+        return {
+          id: String(item.id || ('rev-' + (idx + 1))),
+          author: String(item.author || 'Гость барбершопа').trim() || 'Гость барбершопа',
+          source: String(item.source || '2ГИС').trim() || '2ГИС',
+          rating: String(item.rating || '5.0').trim() || '5.0',
+          master: String(item.master || '').trim(),
+          visit: String(item.visit || '').trim(),
+          text: String(item.text).trim()
+        };
+      });
+  }
+
+  function normalizeShowcase(rawList) {
+    if (!Array.isArray(rawList)) {
+      return clone(DEFAULT_DATA.showcase);
+    }
+    return rawList
+      .filter(function (item) {
+        return item && String(item.title || '').trim().length > 0;
+      })
+      .map(function (item, idx) {
+        var title = String(item.title).trim();
+        return {
+          id: String(item.id || ('item-' + (idx + 1))),
+          kicker: String(item.kicker || 'В зале MMC').trim() || 'В зале MMC',
+          title: title,
+          priceLabel: String(item.priceLabel || '').trim(),
+          desc: String(item.desc || '').trim(),
+          src: sanitizeMediaSrc(item.src, 'img/showcase-morgans.webp'),
+          alt: String(item.alt || (title + ' — MMC Барбершоп')).trim()
+        };
+      });
+  }
+
   function normalizeData(raw) {
     if (!raw || typeof raw !== 'object') {
       return getDefaultData();
@@ -555,7 +740,10 @@
       },
       masters: mastersList,
       lookbook: normalizeLookbook(raw.lookbook),
-      contacts: normalizeContacts(raw.contacts)
+      contacts: normalizeContacts(raw.contacts),
+      inclusions: normalizeInclusions(raw.inclusions),
+      reviews: normalizeReviews(raw.reviews),
+      showcase: normalizeShowcase(raw.showcase)
     };
   }
 
@@ -613,7 +801,7 @@
     } catch (_) {
       throw new Error('Некорректный JSON-файл: проверьте синтаксис.');
     }
-    if (!parsed || typeof parsed !== 'object' || (!parsed.masters && !parsed.services && !parsed.contacts && !parsed.lookbook)) {
+    if (!parsed || typeof parsed !== 'object' || (!parsed.masters && !parsed.services && !parsed.contacts && !parsed.lookbook && !parsed.reviews && !parsed.showcase)) {
       throw new Error('Файл не содержит данных сайта MMC БАРБЕРШОП.');
     }
     return normalizeData(parsed);

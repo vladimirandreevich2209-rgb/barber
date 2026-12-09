@@ -32,6 +32,9 @@ const store = require(path.resolve(process.cwd(), 'public', 'mmc-store.js')) as 
       vkUrl: string;
       maxUrl: string;
     };
+    inclusions: Array<{ id: string; title: string; desc: string }>;
+    reviews: Array<{ id: string; author: string; source: string; rating: string; master: string; visit: string; text: string }>;
+    showcase: Array<{ id: string; kicker: string; title: string; priceLabel: string; desc: string; src: string; alt: string }>;
   };
   getDefaultData: () => typeof store.DEFAULT_DATA;
   formatPrice: (value: number | string | null | undefined) => string;
@@ -165,7 +168,7 @@ test('lists all 6 masters including Ivan, Alexander, and Emanuil in MMC_STORE', 
   assert.ok(html.includes('id="masters-grid"'));
 });
 
-test('uses real photographs across all 5 lookbook items without SVG plates', () => {
+test('uses real photographs across all 8 lookbook & space items without SVG plates', () => {
   assert.equal(html.includes('look-plate'), false);
   assert.ok(html.includes('renderLookbookFromStore'));
   assert.ok(html.includes('id="lookbook-grid"'));
@@ -175,8 +178,14 @@ test('uses real photographs across all 5 lookbook items without SVG plates', () 
     'img/look-2.webp',
     'img/hero-interior.webp',
     'img/look-4.webp',
-    'img/look-5.webp'
+    'img/look-5.webp',
+    'img/space-lounge.webp',
+    'img/space-facade.webp',
+    'img/space-tools.webp'
   ]);
+  for (const rel of lookPaths) {
+    assert.equal(fs.existsSync(path.resolve(process.cwd(), 'public', rel)), true, `Missing lookbook asset: ${rel}`);
+  }
 });
 
 test('bundles self-hosted woff2 fonts in public/fonts without local system fallback hacks', () => {
@@ -390,6 +399,12 @@ test('standalone admin.html footer demo button, username+password login gate, an
   const envExample = fs.readFileSync(path.resolve(process.cwd(), '.env.example'), 'utf8');
   assert.ok(/^ADMIN_USERNAME=/m.test(envExample), '.env.example must expose uncommented ADMIN_USERNAME=');
   assert.ok(/^ADMIN_PASSCODE=/m.test(envExample), '.env.example must expose uncommented ADMIN_PASSCODE=');
+
+  assert.ok(adminHtml.includes('enterStaticDemoGate'), 'admin.html must support static/GitHub Pages demo mode');
+  const ghWorkflowPath = path.resolve(process.cwd(), '.github/workflows/pages.yml');
+  assert.equal(fs.existsSync(ghWorkflowPath), true, 'Missing .github/workflows/pages.yml for GitHub Pages deploy');
+  const ghWorkflow = fs.readFileSync(ghWorkflowPath, 'utf8');
+  assert.ok(ghWorkflow.includes('npm run build') && ghWorkflow.includes('./dist'), 'GitHub Pages workflow must build and upload dist');
 });
 
 test('server-auth hashes credentials with scrypt, supports username+password login, revokes sessions, enforces rate limits, and persists auth/content', async () => {
@@ -523,3 +538,60 @@ test('security URI sanitization and SEO/GEO/AEO Schema.org metadata & landmarks 
     assert.equal(fs.existsSync(p), true, `Missing public/${rel}`);
   }
 });
+
+test('includes interactive Hero barber-shears cursor and ink-cut reveal canvas with hidden craft asset', () => {
+  assert.ok(html.includes('id="hero-cut-canvas"'));
+  assert.ok(html.includes('id="hero-shears-cursor"'));
+  assert.ok(html.includes('img/hero-reveal-craft.webp'));
+  assert.ok(html.includes('stampCutSegment'));
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public', 'img', 'hero-reveal-craft.webp')));
+});
+
+test('includes visit inclusions, live 2GIS master-linked reviews, styling/certificate showcase, and corresponding admin CRUD editors', () => {
+  const defaults = store.getDefaultData();
+  assert.equal(defaults.inclusions.length, 4);
+  assert.equal(defaults.reviews.length, 4);
+  assert.equal(defaults.showcase.length, 4);
+
+  for (const inc of defaults.inclusions) {
+    assert.ok(inc.title.trim().length > 0);
+    assert.ok(inc.desc.trim().length > 0);
+    assert.equal(inc.title.includes('Бритва'), false, 'Straight-razor work is a separate paid service, not included by default');
+  }
+  assert.ok(defaults.inclusions.some((inc) => inc.desc.includes('по прайсу отдельно')));
+  for (const rev of defaults.reviews) {
+    assert.equal(rev.source, '2ГИС');
+    assert.ok(rev.master.trim().length > 0);
+    assert.ok(rev.visit.trim().length > 0);
+    assert.ok(rev.text.trim().length > 10);
+  }
+  for (const item of defaults.showcase) {
+    assert.ok(item.src.startsWith('img/showcase-'));
+    const absPath = path.resolve(process.cwd(), 'public', item.src);
+    assert.equal(fs.existsSync(absPath), true, `Missing showcase asset: ${absPath}`);
+  }
+
+  // Normalization & XSS media sanitization on new showcase items
+  const dirty = store.getDefaultData();
+  dirty.showcase[0].src = 'javascript:alert(1)';
+  const normalized = store.normalizeData(dirty);
+  assert.equal(normalized.showcase[0].src, 'img/showcase-morgans.webp');
+
+  // Public site DOM containers & renderers (and strictly no rejected features)
+  assert.ok(html.includes('id="service-inclusions-grid"'));
+  assert.ok(html.includes('По умолчанию входит в каждый визит'));
+  assert.ok(html.includes('id="reviews-grid"'));
+  assert.ok(html.includes('renderReviewsFromStore'));
+  assert.ok(html.includes('id="showcase-grid"'));
+  assert.ok(html.includes('renderShowcaseFromStore'));
+  assert.equal(html.includes('Формат визита'), false, 'Visit format selector must not exist');
+  assert.equal(html.includes('памятка по переносу'), false, 'Cancellation memo must not exist');
+
+  // Admin CRUD tabs & panels
+  assert.ok(adminHtml.includes('data-tab="reviews"'));
+  assert.ok(adminHtml.includes('data-tab="showcase"'));
+  assert.ok(adminHtml.includes('id="inclusions-admin-panel"'));
+  assert.ok(adminHtml.includes('renderReviewsTab'));
+  assert.ok(adminHtml.includes('renderShowcaseTab'));
+});
+

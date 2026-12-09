@@ -933,33 +933,93 @@
       position: relative;
       display: flex;
       flex-direction: column-reverse;
-      --hx: 50%;
-      --hy: 42%;
     }
 
-    .hero-spotlight {
+    .hero-spotlight,
+    .hero-cut-canvas,
+    .hero-shears-cursor {
       display: none;
     }
 
     @media (pointer: fine) {
+      .hero-stage.is-shears-active:not(.is-shears-paused) {
+        cursor: none;
+      }
+
       .hero-spotlight {
         display: block;
         position: absolute;
-        inset: 0;
-        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 480px;
+        height: 480px;
+        border-radius: 50%;
+        z-index: 2;
         background: radial-gradient(
-          540px circle at var(--hx) var(--hy),
-          rgba(217, 30, 42, 0.14),
-          rgba(244, 241, 234, 0.03) 38%,
+          circle at center,
+          rgba(217, 30, 42, 0.18),
+          rgba(244, 241, 234, 0.04) 42%,
           transparent 70%
         );
+        transform: translate3d(-480px, -480px, 0);
         pointer-events: none;
         opacity: 0;
-        transition: opacity 380ms var(--ease);
+        transition: opacity 280ms var(--ease);
+        will-change: transform, opacity;
       }
 
-      .hero-stage:hover .hero-spotlight {
+      .hero-stage.is-shears-active .hero-spotlight {
         opacity: 1;
+      }
+
+      .hero-cut-canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .hero-shears-cursor {
+        display: block;
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 60px;
+        height: 60px;
+        z-index: 95;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-120px, -120px, 0);
+        transform-origin: 28px 30px;
+        transition: opacity 140ms var(--ease);
+        will-change: transform;
+      }
+
+      .hero-shears-cursor.is-visible {
+        opacity: 1;
+      }
+
+      .hero-shears-cursor svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .hero-shears-cursor .shears-cursor-top,
+      .hero-shears-cursor .shears-cursor-bottom {
+        transform-origin: 23px 24px;
+        transition: transform 80ms var(--ease);
+      }
+
+      .hero-shears-cursor.is-snipping .shears-cursor-top {
+        transform: rotate(13deg);
+      }
+
+      .hero-shears-cursor.is-snipping .shears-cursor-bottom {
+        transform: rotate(-13deg);
       }
     }
 
@@ -987,7 +1047,6 @@
       object-fit: cover;
       object-position: 72% center;
       animation: heroStageDrift 9s var(--ease) both;
-      will-change: transform;
     }
 
     @keyframes heroStageDrift {
@@ -1016,7 +1075,7 @@
 
     .hero-content {
       position: relative;
-      z-index: 2;
+      z-index: 4;
       padding-block: 28px 24px;
     }
 
@@ -1105,6 +1164,7 @@
         display: block;
         position: absolute;
         inset: 0;
+        z-index: 2;
         background:
           linear-gradient(90deg, rgba(17, 16, 14, 0.94) 0%, rgba(17, 16, 14, 0.86) 34%, rgba(17, 16, 14, 0.48) 62%, rgba(17, 16, 14, 0.22) 100%),
           linear-gradient(180deg, rgba(17, 16, 14, 0.56) 0%, rgba(17, 16, 14, 0) 26%, rgba(17, 16, 14, 0) 68%, rgba(17, 16, 14, 0.88) 100%);
@@ -1127,7 +1187,7 @@
         position: absolute;
         right: 40px;
         bottom: 32px;
-        z-index: 3;
+        z-index: 5;
         width: 112px;
         height: 112px;
         display: grid;
@@ -1560,11 +1620,76 @@
       color: #9A968E;
     }
 
-    .service-board-foot {
+    .service-inclusions {
       position: relative;
       z-index: 1;
       margin-top: 34px;
-      padding-top: 20px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(242, 240, 236, 0.12);
+    }
+
+    .service-inclusions-label {
+      margin: 0 0 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #C9B38C;
+    }
+
+    .service-inclusions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px 24px;
+    }
+
+    @media (min-width: 560px) {
+      .service-inclusions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .service-inclusions-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px 26px;
+      }
+    }
+
+    .service-inclusion-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .service-inclusion-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .service-inclusion-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #F2F0EC;
+    }
+
+    .service-inclusion-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #9A968E;
+    }
+
+    .service-board-foot {
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      padding-top: 18px;
       border-top: 1px solid rgba(242, 240, 236, 0.1);
       display: flex;
       flex-wrap: wrap;
@@ -2183,7 +2308,7 @@
     }
 
     .look-item--c img {
-      object-position: 62% 55%;
+      object-position: center center;
     }
 
     .look-item--d img {
@@ -2225,6 +2350,218 @@
       .look-item--extra {
         grid-column: span 4;
       }
+    }
+
+    /* 4.5 CLIENT REVIEWS */
+    .reviews-summary {
+      margin: -18px 0 28px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    @media (min-width: 1024px) {
+      .reviews-summary {
+        margin: -28px 0 34px;
+      }
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 720px) {
+      .reviews-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+    }
+
+    .review-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px;
+      background-color: rgba(17, 16, 14, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(236, 230, 218, 0.12);
+      transition: border-color 220ms var(--ease);
+    }
+
+    .review-card:hover {
+      border-color: rgba(236, 230, 218, 0.28);
+    }
+
+    .review-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .review-rating-meta {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #C9B38C;
+      letter-spacing: 0.04em;
+    }
+
+    .review-quote {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.62;
+      color: #EAE4D8;
+    }
+
+    .review-foot {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 13px;
+    }
+
+    .review-author {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .review-master-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      border-bottom: 1px solid transparent;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .review-master-link:hover {
+      color: #FFFFFF;
+      border-bottom-color: var(--accent);
+    }
+
+    .review-master-text {
+      color: var(--muted);
+    }
+
+    /* 5.5 STYLING & GIFT CERTIFICATES SHOWCASE */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 720px) {
+      .showcase-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px;
+      }
+    }
+
+    .showcase-card {
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(17, 16, 14, 0.72);
+      border: 1px solid rgba(236, 230, 218, 0.14);
+      transition: border-color 220ms var(--ease);
+    }
+
+    .showcase-card:hover {
+      border-color: rgba(236, 230, 218, 0.34);
+    }
+
+    .showcase-frame {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background-color: #141311;
+      border-bottom: 1px solid rgba(236, 230, 218, 0.1);
+      overflow: hidden;
+    }
+
+    .showcase-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 44%;
+      transition: transform 420ms var(--ease);
+    }
+
+    .showcase-card:hover .showcase-frame img {
+      transform: scale(1.03);
+    }
+
+    .showcase-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px 22px 22px;
+    }
+
+    .showcase-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #C9B38C;
+    }
+
+    .showcase-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .showcase-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .showcase-price {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #EAE4D8;
+      white-space: nowrap;
+    }
+
+    .showcase-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .showcase-action {
+      margin-top: auto;
+      padding-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      transition: color 160ms var(--ease);
+    }
+
+    .showcase-action:hover {
+      color: var(--accent);
     }
 
     /* 6. SEAMLESS FOOTER */
@@ -3315,6 +3652,7 @@
         <nav class="header-nav header-nav--left" aria-label="Навигация — разделы">
           <a href="#services">Услуги</a>
           <a href="#masters">Мастера</a>
+          <a href="#reviews">Отзывы</a>
           <a href="#gallery">Работы</a>
         </nav>
       </div>
@@ -3370,7 +3708,9 @@
     <nav class="mobile-drawer-nav" aria-label="Мобильное меню">
       <a href="#services" data-drawer-link>Услуги</a>
       <a href="#masters" data-drawer-link>Мастера</a>
+      <a href="#reviews" data-drawer-link>Отзывы</a>
       <a href="#gallery" data-drawer-link>Работы</a>
+      <a href="#showcase" data-drawer-link>Стайлинг и сертификаты</a>
       <a href="#contacts" data-drawer-link>Контакты</a>
       <button type="button" data-open-route>
         <span>Маршрут</span>
@@ -3383,7 +3723,7 @@
     <!-- 2. ARCHITECTURAL EDITORIAL HERO -->
     <section class="hero">
       <div class="hero-stage" id="hero-stage">
-        <div class="hero-backdrop">
+        <div class="hero-backdrop" id="hero-backdrop">
           <div class="hero-parallax" id="hero-parallax">
             <img
               src="img/hero-interior.webp"
@@ -3392,9 +3732,26 @@
               decoding="async"
             >
           </div>
+          <canvas class="hero-cut-canvas" id="hero-cut-canvas" aria-hidden="true"></canvas>
           <div class="hero-scrim" aria-hidden="true"></div>
         </div>
         <div class="hero-spotlight" aria-hidden="true"></div>
+        <div class="hero-shears-cursor" id="hero-shears-cursor" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="shears-cursor-top">
+              <path d="M21 25L45.5 19.6C46.6 19.4 47.1 20.8 46.1 21.8L23 26.8Z" fill="#F6F2E8" stroke="#141311" stroke-width="0.9"/>
+              <path d="M22 25.5L13.5 31.8" stroke="#DED6C6" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="9.2" cy="33.8" r="4.8" stroke="#F6F2E8" stroke-width="2.3"/>
+            </g>
+            <g class="shears-cursor-bottom">
+              <path d="M21 23L46.1 26.2C47.1 27.2 46.6 28.6 45.5 28.4L23 21.2Z" fill="#DED6C6" stroke="#141311" stroke-width="0.9"/>
+              <path d="M22 22.5L13.5 16.2" stroke="#BFB7A8" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="9.2" cy="14.2" r="4.8" stroke="#DED6C6" stroke-width="2.3"/>
+              <path d="M4.8 13.1L1.6 11.7" stroke="#BFB7A8" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+            <circle cx="23" cy="24" r="2.6" fill="#D4232E" stroke="#141311" stroke-width="1"/>
+          </svg>
+        </div>
 
         <div class="container hero-content">
           <div class="hero-copy">
@@ -3467,6 +3824,10 @@
 
         <div class="service-board" data-reveal>
           <div class="service-board-grid" id="service-board-grid"></div>
+          <div class="service-inclusions" id="service-inclusions-wrap">
+            <p class="service-inclusions-label">По умолчанию входит в каждый визит</p>
+            <div class="service-inclusions-grid" id="service-inclusions-grid"></div>
+          </div>
           <div class="service-board-foot">
             <span>Ключевые услуги зала · минимальная ставка у барберов MMC</span>
             <span>Полный перечень всех процедур — в окне записи YClients</span>
@@ -3653,12 +4014,24 @@
       </div>
     </section>
 
+    <!-- 4.5 CLIENT REVIEWS (REAL QUOTES FROM 2GIS) -->
+    <section class="section section--seamless" id="reviews" aria-labelledby="reviews-heading">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="section-title" id="reviews-heading">Отзывы гостей</h2>
+          <span class="section-index tabular">03</span>
+        </div>
+        <p class="reviews-summary tabular" data-reveal>Средняя оценка 5.0 · реальные отзывы клиентов с привязкой к мастерам и формату визита</p>
+        <div class="reviews-grid" id="reviews-grid" data-reveal></div>
+      </div>
+    </section>
+
     <!-- 5. LOOKBOOK (SEAMLESS OVER MARBLE) -->
     <section class="section section--seamless" id="gallery" aria-labelledby="gallery-heading">
       <div class="container">
         <div class="section-head" data-reveal>
           <h2 class="section-title" id="gallery-heading">Работы и пространство</h2>
-          <span class="section-index tabular">03</span>
+          <span class="section-index tabular">04</span>
         </div>
 
         <div class="lookbook-grid" id="lookbook-grid">
@@ -3755,12 +4128,24 @@
       </div>
     </section>
 
+    <!-- 5.2 STYLING & GIFT CERTIFICATES SHOWCASE -->
+    <section class="section section--seamless" id="showcase" aria-labelledby="showcase-heading">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="section-title" id="showcase-heading">Стайлинг и сертификаты</h2>
+          <span class="section-index tabular">05</span>
+        </div>
+        <p class="reviews-summary" data-reveal>Мужская косметика и подарочные сертификаты на любую услугу — в наличии на стойке зала</p>
+        <div class="showcase-grid" id="showcase-grid" data-reveal></div>
+      </div>
+    </section>
+
     <!-- 5.5 FAQ FOR SEARCH & AI ASSISTANTS (AEO / GEO) -->
     <section class="section section--seamless" id="faq" aria-labelledby="faq-heading">
       <div class="container">
         <div class="section-head" data-reveal>
           <h2 class="section-title" id="faq-heading">Частые вопросы</h2>
-          <span class="section-index tabular">04</span>
+          <span class="section-index tabular">06</span>
         </div>
 
         <div class="faq-board" data-reveal>
@@ -4152,6 +4537,168 @@
         });
       }
 
+      const inclusionsWrapEl = document.getElementById('service-inclusions-wrap');
+      const inclusionsGridEl = document.getElementById('service-inclusions-grid');
+      const reviewsGridEl = document.getElementById('reviews-grid');
+      const showcaseGridEl = document.getElementById('showcase-grid');
+
+      function renderInclusionsFromStore() {
+        if (!inclusionsGridEl || !inclusionsWrapEl) return;
+        const list = Array.isArray(db.inclusions) ? db.inclusions : [];
+        inclusionsGridEl.innerHTML = '';
+        inclusionsWrapEl.hidden = list.length === 0;
+        list.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'service-inclusion-item';
+
+          const num = document.createElement('span');
+          num.className = 'service-inclusion-num tabular';
+          num.textContent = String(idx + 1).padStart(2, '0');
+
+          const title = document.createElement('strong');
+          title.className = 'service-inclusion-title';
+          title.textContent = item.title;
+
+          card.appendChild(num);
+          card.appendChild(title);
+          if (item.desc) {
+            const desc = document.createElement('p');
+            desc.className = 'service-inclusion-desc';
+            desc.textContent = item.desc;
+            card.appendChild(desc);
+          }
+          inclusionsGridEl.appendChild(card);
+        });
+      }
+
+      function findMasterIdByLabel(masterLabel) {
+        const clean = String(masterLabel || '').trim().toLowerCase();
+        if (!clean) return '';
+        const match = (db.masters || []).find(function (m) {
+          return clean === String(m.name || '').trim().toLowerCase();
+        });
+        return match ? match.id : '';
+      }
+
+      function renderReviewsFromStore() {
+        if (!reviewsGridEl) return;
+        const list = Array.isArray(db.reviews) ? db.reviews : [];
+        reviewsGridEl.innerHTML = '';
+        list.forEach(function (item) {
+          const card = document.createElement('article');
+          card.className = 'review-card';
+
+          const top = document.createElement('div');
+          top.className = 'review-top';
+
+          const ratingMeta = document.createElement('span');
+          ratingMeta.className = 'review-rating-meta tabular';
+          ratingMeta.textContent = '★ ' + (item.rating || '5.0') + ' · ' + (item.source || '2ГИС');
+          top.appendChild(ratingMeta);
+
+          if (item.visit) {
+            const visitSpan = document.createElement('span');
+            visitSpan.textContent = item.visit;
+            top.appendChild(visitSpan);
+          }
+
+          const quote = document.createElement('blockquote');
+          quote.className = 'review-quote';
+          quote.textContent = item.text;
+
+          const foot = document.createElement('div');
+          foot.className = 'review-foot';
+
+          const author = document.createElement('span');
+          author.className = 'review-author';
+          author.textContent = item.author || 'Гость барбершопа';
+          foot.appendChild(author);
+
+          if (item.master) {
+            const matchedId = findMasterIdByLabel(item.master);
+            if (matchedId) {
+              const masterBtn = document.createElement('button');
+              masterBtn.type = 'button';
+              masterBtn.className = 'review-master-link';
+              masterBtn.setAttribute('data-open-master', matchedId);
+              masterBtn.textContent = 'Мастер: ' + item.master + ' ↗';
+              foot.appendChild(masterBtn);
+            } else {
+              const masterSpan = document.createElement('span');
+              masterSpan.className = 'review-master-text';
+              masterSpan.textContent = 'Мастер: ' + item.master;
+              foot.appendChild(masterSpan);
+            }
+          }
+
+          card.appendChild(top);
+          card.appendChild(quote);
+          card.appendChild(foot);
+          reviewsGridEl.appendChild(card);
+        });
+      }
+
+      function renderShowcaseFromStore() {
+        if (!showcaseGridEl) return;
+        const list = Array.isArray(db.showcase) ? db.showcase : [];
+        showcaseGridEl.innerHTML = '';
+        list.forEach(function (item) {
+          const card = document.createElement('article');
+          card.className = 'showcase-card';
+
+          const frame = document.createElement('div');
+          frame.className = 'showcase-frame';
+
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.alt || item.title;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.referrerPolicy = 'no-referrer';
+          frame.appendChild(img);
+
+          const body = document.createElement('div');
+          body.className = 'showcase-body';
+
+          const kicker = document.createElement('span');
+          kicker.className = 'showcase-kicker';
+          kicker.textContent = item.kicker || 'В зале MMC';
+
+          const top = document.createElement('div');
+          top.className = 'showcase-top';
+
+          const title = document.createElement('h3');
+          title.className = 'showcase-title';
+          title.textContent = item.title;
+          top.appendChild(title);
+
+          if (item.priceLabel) {
+            const price = document.createElement('span');
+            price.className = 'showcase-price tabular';
+            price.textContent = item.priceLabel;
+            top.appendChild(price);
+          }
+
+          const desc = document.createElement('p');
+          desc.className = 'showcase-desc';
+          desc.textContent = item.desc || '';
+
+          const action = document.createElement('a');
+          action.href = '#contacts';
+          action.className = 'showcase-action';
+          action.textContent = 'Уточнить наличие в зале ↓';
+
+          body.appendChild(kicker);
+          body.appendChild(top);
+          body.appendChild(desc);
+          body.appendChild(action);
+
+          card.appendChild(frame);
+          card.appendChild(body);
+          showcaseGridEl.appendChild(card);
+        });
+      }
+
       // Hero count-up metric (543+ reviews)
       const countEl = document.getElementById('hero-reviews-count');
       if (countEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -4174,16 +4721,323 @@
       const finePointer = window.matchMedia('(pointer: fine)').matches;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Interactive cursor spotlight on Hero stage (fine pointers only)
+      // Interactive Barber Shears Cursor & GPU-optimized Ink-style Cut Reveal on Hero stage
       if (finePointer && !prefersReducedMotion) {
         const heroStage = document.getElementById('hero-stage');
-        if (heroStage) {
+        const heroBackdrop = document.getElementById('hero-backdrop');
+        const cutCanvas = document.getElementById('hero-cut-canvas');
+        const shearsCursor = document.getElementById('hero-shears-cursor');
+        const spotlightEl = heroStage ? heroStage.querySelector('.hero-spotlight') : null;
+
+        if (heroStage && heroBackdrop && cutCanvas && shearsCursor) {
+          const cutCtx = cutCanvas.getContext('2d', { alpha: true });
+          const maskCanvas = document.createElement('canvas');
+          const maskCtx = maskCanvas.getContext('2d');
+          const revealBufferCanvas = document.createElement('canvas');
+          const revealBufferCtx = revealBufferCanvas.getContext('2d');
+
+          // Pre-bake feathered ink brush sprite once (128x128, zero per-frame gradient cost)
+          const brushCanvas = document.createElement('canvas');
+          brushCanvas.width = 128;
+          brushCanvas.height = 128;
+          const bCtx = brushCanvas.getContext('2d');
+          if (bCtx) {
+            const g = bCtx.createRadialGradient(64, 64, 14, 64, 64, 62);
+            g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            g.addColorStop(0.64, 'rgba(255, 255, 255, 0.96)');
+            g.addColorStop(0.88, 'rgba(255, 255, 255, 0.42)');
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            bCtx.fillStyle = g;
+            bCtx.fillRect(0, 0, 128, 128);
+          }
+
+          const revealImg = new Image();
+          revealImg.decoding = 'async';
+          revealImg.src = 'img/hero-reveal-craft.webp';
+          let revealReady = revealImg.complete && revealImg.naturalWidth > 0;
+
+          let cw = 1;
+          let ch = 1;
+          let bdRect = heroBackdrop.getBoundingClientRect();
+          let stageRect = heroStage.getBoundingClientRect();
+
+          function bakeRevealBuffer() {
+            if (!revealBufferCtx || !revealReady || cw < 2 || ch < 2) return;
+            const iw = revealImg.naturalWidth;
+            const ih = revealImg.naturalHeight;
+            if (!iw || !ih) return;
+            const imgAspect = iw / ih;
+            const canvasAspect = cw / ch;
+            let dw = cw;
+            let dh = ch;
+            let dx = 0;
+            let dy = 0;
+            if (imgAspect > canvasAspect) {
+              dh = ch;
+              dw = ch * imgAspect;
+              dx = (cw - dw) * 0.72;
+            } else {
+              dw = cw;
+              dh = cw / imgAspect;
+              dy = (ch - dh) * 0.78;
+            }
+            revealBufferCtx.clearRect(0, 0, cw, ch);
+            revealBufferCtx.drawImage(revealImg, dx, dy, dw, dh);
+          }
+
+          revealImg.addEventListener('load', function () {
+            revealReady = revealImg.naturalWidth > 0;
+            bakeRevealBuffer();
+          });
+
+          function syncHeroRects() {
+            bdRect = heroBackdrop.getBoundingClientRect();
+            stageRect = heroStage.getBoundingClientRect();
+          }
+
+          function syncHeroCutSize() {
+            syncHeroRects();
+            // Cap internal canvas resolution to ~0.6x (max 860px wide) so GPU bilinear scaling keeps ink smooth with <15% pixel fill cost
+            const targetW = Math.max(1, Math.min(860, Math.round(bdRect.width * 0.6)));
+            const aspect = bdRect.width > 0 ? bdRect.height / bdRect.width : 0.5;
+            const targetH = Math.max(1, Math.round(targetW * aspect));
+            if (cw !== targetW || ch !== targetH) {
+              cw = targetW;
+              ch = targetH;
+              cutCanvas.width = cw;
+              cutCanvas.height = ch;
+              maskCanvas.width = cw;
+              maskCanvas.height = ch;
+              revealBufferCanvas.width = cw;
+              revealBufferCanvas.height = ch;
+              bakeRevealBuffer();
+            }
+          }
+
+          syncHeroCutSize();
+          if (revealReady) bakeRevealBuffer();
+          window.addEventListener('resize', syncHeroCutSize, { passive: true });
+          let scrollRectPending = false;
+          window.addEventListener('scroll', function () {
+            if (!scrollRectPending) {
+              scrollRectPending = true;
+              window.requestAnimationFrame(function () {
+                scrollRectPending = false;
+                syncHeroRects();
+              });
+            }
+          }, { passive: true });
+
+          const topBlade = shearsCursor.querySelector('.shears-cursor-top');
+          const bottomBlade = shearsCursor.querySelector('.shears-cursor-bottom');
+
+          let pointerInside = false;
+          let isPausedOnUi = false;
+          let targetClientX = -120;
+          let targetClientY = -120;
+          let curClientX = -120;
+          let curClientY = -120;
+          let lastMaskX = null;
+          let lastMaskY = null;
+          let curTiltDeg = -28;
+          let snipPhase = 0;
+          let trailEnergy = 0;
+          let maskDirty = false;
+          let lastFadeTs = 0;
+          let rafId = null;
+
+          function stampOrganicCut(x, y, scale, sliceAngle) {
+            if (!maskCtx || !cw || !ch) return;
+            const renderScale = bdRect.width > 0 ? cw / bdRect.width : 0.6;
+            const dBase = (146 + Math.random() * 28) * (scale || 1) * renderScale;
+
+            maskCtx.globalCompositeOperation = 'source-over';
+            maskCtx.drawImage(brushCanvas, x - dBase * 0.5, y - dBase * 0.5, dBase, dBase);
+
+            // Two organic off-axis ink lobes for hand-cut jagged silhouette
+            for (let i = 0; i < 2; i += 1) {
+              const ang = sliceAngle + (i === 0 ? -0.95 : 0.95) + (Math.random() - 0.5) * 0.45;
+              const dist = dBase * (0.2 + Math.random() * 0.18);
+              const subD = dBase * (0.54 + Math.random() * 0.22);
+              const sx = x + Math.cos(ang) * dist;
+              const sy = y + Math.sin(ang) * dist;
+              maskCtx.drawImage(brushCanvas, sx - subD * 0.5, sy - subD * 0.5, subD, subD);
+            }
+            maskDirty = true;
+          }
+
+          function stampCutSegment(x0, y0, x1, y1, scale) {
+            const dx = x1 - x0;
+            const dy = y1 - y0;
+            const dist = Math.hypot(dx, dy);
+            const steps = Math.max(1, Math.min(7, Math.ceil(dist / 22)));
+            const angle = Math.atan2(dy, dx);
+            for (let i = 0; i <= steps; i += 1) {
+              const t = i / steps;
+              stampOrganicCut(x0 + dx * t, y0 + dy * t, scale, angle);
+            }
+          }
+
+          function compositeCutCanvas() {
+            if (!cutCtx || !revealReady) return;
+            cutCtx.globalCompositeOperation = 'copy';
+            cutCtx.drawImage(maskCanvas, 0, 0);
+            cutCtx.globalCompositeOperation = 'source-in';
+            cutCtx.drawImage(revealBufferCanvas, 0, 0);
+          }
+
+          function renderHeroCutFrame(now) {
+            let cursorMoving = false;
+            if (pointerInside) {
+              const prevX = curClientX;
+              const prevY = curClientY;
+              const dx = targetClientX - curClientX;
+              const dy = targetClientY - curClientY;
+              if (prevX < -80) {
+                curClientX = targetClientX;
+                curClientY = targetClientY;
+              } else if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) {
+                curClientX += dx * 0.42;
+                curClientY += dy * 0.42;
+                cursorMoving = true;
+              } else {
+                curClientX = targetClientX;
+                curClientY = targetClientY;
+              }
+
+              const speed = Math.hypot(dx, dy);
+              const targetTilt = -28 + Math.max(-18, Math.min(18, dy * 0.35 - dx * 0.14));
+              if (Math.abs(targetTilt - curTiltDeg) > 0.25) {
+                curTiltDeg += (targetTilt - curTiltDeg) * 0.28;
+                cursorMoving = true;
+              }
+
+              if (topBlade && bottomBlade && !shearsCursor.classList.contains('is-snipping')) {
+                if (speed > 0.6) {
+                  snipPhase += Math.min(0.45, speed * 0.025);
+                  const osc = Math.sin(snipPhase) * Math.min(7.5, speed * 0.22);
+                  topBlade.style.transform = 'rotate(' + osc.toFixed(2) + 'deg)';
+                  bottomBlade.style.transform = 'rotate(' + (-osc).toFixed(2) + 'deg)';
+                } else {
+                  topBlade.style.transform = 'rotate(0deg)';
+                  bottomBlade.style.transform = 'rotate(0deg)';
+                }
+              }
+
+              shearsCursor.style.transform =
+                'translate3d(' + (curClientX - 38).toFixed(1) + 'px, ' + (curClientY - 26).toFixed(1) + 'px, 0) rotate(' + curTiltDeg.toFixed(1) + 'deg)';
+
+              if (spotlightEl) {
+                const sx = curClientX - stageRect.left - 240;
+                const sy = curClientY - stageRect.top - 240;
+                spotlightEl.style.transform = 'translate3d(' + sx.toFixed(1) + 'px, ' + sy.toFixed(1) + 'px, 0)';
+              }
+            }
+
+            if (maskCtx && cutCtx && trailEnergy > 0.008) {
+              // Throttle heal-fade and full canvas blit to ~30fps (32ms) for silky fluidity with half GPU bandwidth
+              if (maskDirty || now - lastFadeTs >= 32) {
+                lastFadeTs = now;
+                maskDirty = false;
+                maskCtx.globalCompositeOperation = 'destination-out';
+                maskCtx.fillStyle = pointerInside ? 'rgba(0, 0, 0, 0.022)' : 'rgba(0, 0, 0, 0.055)';
+                maskCtx.fillRect(0, 0, cw, ch);
+
+                compositeCutCanvas();
+
+                trailEnergy -= pointerInside && !isPausedOnUi ? 0.012 : 0.032;
+              }
+            } else if (cutCtx && maskCtx && trailEnergy > 0) {
+              trailEnergy = 0;
+              maskDirty = false;
+              maskCtx.clearRect(0, 0, cw, ch);
+              cutCtx.clearRect(0, 0, cw, ch);
+            }
+
+            if (cursorMoving || trailEnergy > 0.008) {
+              rafId = window.requestAnimationFrame(renderHeroCutFrame);
+            } else {
+              rafId = null;
+            }
+          }
+
+          function ensureLoop() {
+            if (!rafId) {
+              rafId = window.requestAnimationFrame(renderHeroCutFrame);
+            }
+          }
+
+          heroStage.addEventListener('pointerenter', function (event) {
+            pointerInside = true;
+            syncHeroCutSize();
+            targetClientX = event.clientX;
+            targetClientY = event.clientY;
+            curClientX = event.clientX;
+            curClientY = event.clientY;
+            heroStage.classList.add('is-shears-active');
+            shearsCursor.classList.add('is-visible');
+            if (bdRect.width > 0 && bdRect.height > 0) {
+              const mx = (event.clientX - bdRect.left) * (cw / bdRect.width);
+              const my = (event.clientY - bdRect.top) * (ch / bdRect.height);
+              stampOrganicCut(mx, my, 1, 0);
+              lastMaskX = mx;
+              lastMaskY = my;
+              trailEnergy = 1;
+            }
+            ensureLoop();
+          }, { passive: true });
+
           heroStage.addEventListener('pointermove', function (event) {
-            const rect = heroStage.getBoundingClientRect();
-            const x = ((event.clientX - rect.left) / rect.width) * 100;
-            const y = ((event.clientY - rect.top) / rect.height) * 100;
-            heroStage.style.setProperty('--hx', x.toFixed(2) + '%');
-            heroStage.style.setProperty('--hy', y.toFixed(2) + '%');
+            pointerInside = true;
+            targetClientX = event.clientX;
+            targetClientY = event.clientY;
+
+            const overControl = Boolean(event.target && event.target.closest && event.target.closest('a, button'));
+            if (overControl !== isPausedOnUi) {
+              isPausedOnUi = overControl;
+              heroStage.classList.toggle('is-shears-paused', isPausedOnUi);
+              shearsCursor.classList.toggle('is-visible', !isPausedOnUi);
+            }
+
+            if (!isPausedOnUi && bdRect.width > 0 && bdRect.height > 0) {
+              const mx = (event.clientX - bdRect.left) * (cw / bdRect.width);
+              const my = (event.clientY - bdRect.top) * (ch / bdRect.height);
+              if (lastMaskX === null || lastMaskY === null) {
+                stampOrganicCut(mx, my, 1, 0);
+                lastMaskX = mx;
+                lastMaskY = my;
+                trailEnergy = 1;
+              } else if (Math.hypot(mx - lastMaskX, my - lastMaskY) >= 4) {
+                stampCutSegment(lastMaskX, lastMaskY, mx, my, 1);
+                lastMaskX = mx;
+                lastMaskY = my;
+                trailEnergy = 1;
+              }
+            }
+            ensureLoop();
+          }, { passive: true });
+
+          heroStage.addEventListener('pointerdown', function (event) {
+            if (isPausedOnUi || bdRect.width <= 0) return;
+            shearsCursor.classList.add('is-snipping');
+            window.setTimeout(function () {
+              shearsCursor.classList.remove('is-snipping');
+            }, 140);
+            const mx = (event.clientX - bdRect.left) * (cw / bdRect.width);
+            const my = (event.clientY - bdRect.top) * (ch / bdRect.height);
+            stampOrganicCut(mx, my, 1.55, curTiltDeg * (Math.PI / 180));
+            trailEnergy = 1;
+            ensureLoop();
+          }, { passive: true });
+
+          heroStage.addEventListener('pointerleave', function () {
+            pointerInside = false;
+            isPausedOnUi = false;
+            lastMaskX = null;
+            lastMaskY = null;
+            heroStage.classList.remove('is-shears-active', 'is-shears-paused');
+            shearsCursor.classList.remove('is-visible', 'is-snipping');
+            ensureLoop();
           }, { passive: true });
         }
       }
@@ -4987,6 +5841,14 @@
         });
       }
 
+      if (reviewsGridEl) {
+        reviewsGridEl.addEventListener('click', function (event) {
+          const btn = event.target.closest('[data-open-master]');
+          if (!btn) return;
+          openMasterModal(btn.getAttribute('data-open-master'), btn);
+        });
+      }
+
       if (lookbookGridEl) {
         lookbookGridEl.addEventListener('click', function (event) {
           const btn = event.target.closest('[data-open-lightbox]');
@@ -5142,6 +6004,15 @@
           };
         }).filter(function (q) { return q.name && q.acceptedAnswer.text; });
 
+        const reviewNodes = (db.reviews || []).slice(0, 4).map(function (r) {
+          return {
+            '@type': 'Review',
+            author: { '@type': 'Person', name: r.author || 'Гость' },
+            reviewRating: { '@type': 'Rating', ratingValue: r.rating || '5', bestRating: '5' },
+            reviewBody: r.text
+          };
+        });
+
         const graph = [
           {
             '@type': 'HairSalon',
@@ -5179,6 +6050,7 @@
               bestRating: '5',
               worstRating: '1'
             },
+            review: reviewNodes,
             hasOfferCatalog: {
               '@type': 'OfferCatalog',
               name: 'Услуги и цены MMC БАРБЕРШОП',
@@ -5207,8 +6079,11 @@
       function hydrateAllFromStore(nextData) {
         db = nextData ? store.normalizeData(nextData) : store.loadData();
         renderServiceBoard();
+        renderInclusionsFromStore();
         renderMastersFromStore();
+        renderReviewsFromStore();
         renderLookbookFromStore();
+        renderShowcaseFromStore();
         applyContactsFromStore();
         syncSeoMetadataFromStore();
         updateScrollVisuals();

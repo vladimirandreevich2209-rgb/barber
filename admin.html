@@ -894,6 +894,24 @@
       }
     }
 
+    .inclusion-edit-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: #0E0D0B;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .inclusion-edit-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+        align-items: center;
+      }
+    }
+
     /* LOOKBOOK EDITOR */
     .lookbook-admin-grid {
       display: grid;
@@ -1036,6 +1054,14 @@
           <span>Работы и пространство</span>
           <span class="nav-tab-count tabular" id="count-lookbook">5</span>
         </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="reviews" aria-selected="false">
+          <span>Отзывы гостей</span>
+          <span class="nav-tab-count tabular" id="count-reviews">4</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="showcase" aria-selected="false">
+          <span>Стайлинг и сертификаты</span>
+          <span class="nav-tab-count tabular" id="count-showcase">3</span>
+        </button>
         <button type="button" class="nav-tab" role="tab" data-tab="contacts" aria-selected="false">
           <span>Контакты и низ сайта</span>
           <span class="nav-tab-count tabular">4</span>
@@ -1123,11 +1149,15 @@
       const countMastersEl = document.getElementById('count-masters');
       const countServicesEl = document.getElementById('count-services');
       const countLookbookEl = document.getElementById('count-lookbook');
+      const countReviewsEl = document.getElementById('count-reviews');
+      const countShowcaseEl = document.getElementById('count-showcase');
 
       const TAB_LABELS = {
         masters: 'Мастера и работы',
         services: 'Услуги и цены',
         lookbook: 'Работы и пространство',
+        reviews: 'Отзывы гостей',
+        showcase: 'Стайлинг и сертификаты',
         contacts: 'Контакты и низ сайта',
         security: 'Безопасность и доступ'
       };
@@ -1369,6 +1399,8 @@
         }, 0);
         countServicesEl.textContent = String(totalServices);
         countLookbookEl.textContent = String(db.lookbook.length);
+        if (countReviewsEl) countReviewsEl.textContent = String((db.reviews || []).length);
+        if (countShowcaseEl) countShowcaseEl.textContent = String((db.showcase || []).length);
       }
 
       function escapeAttr(str) {
@@ -1432,6 +1464,8 @@
         if (activeTab === 'masters') renderMastersTab();
         else if (activeTab === 'services') renderServicesTab();
         else if (activeTab === 'lookbook') renderLookbookTab();
+        else if (activeTab === 'reviews') renderReviewsTab();
+        else if (activeTab === 'showcase') renderShowcaseTab();
         else if (activeTab === 'contacts') renderContactsTab();
         else if (activeTab === 'security') renderSecurityTab();
       }
@@ -2012,6 +2046,41 @@
           );
         }).join('');
 
+        const inclusions = db.inclusions || [];
+        const inclusionsRowsHtml = !inclusions.length
+          ? '<div class="empty-state"><span>Список включённых этапов визита пуст</span></div>'
+          : inclusions.map(function (inc, idx) {
+              return (
+                '<div class="inclusion-edit-row">' +
+                  '<div>' +
+                    '<label class="field-label">Заголовок этапа</label>' +
+                    '<input class="input" type="text" data-inc-idx="' + idx + '" data-inc-k="title" value="' + escapeAttr(inc.title) + '">' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Короткое пояснение</label>' +
+                    '<input class="input" type="text" data-inc-idx="' + idx + '" data-inc-k="desc" value="' + escapeAttr(inc.desc || '') + '">' +
+                  '</div>' +
+                  '<div class="inline-actions" style="padding-top:18px;">' +
+                    '<button type="button" class="btn btn--sm" data-move-inc="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Выше">↑</button>' +
+                    '<button type="button" class="btn btn--sm" data-move-inc="' + idx + ':1"' + (idx === inclusions.length - 1 ? ' disabled' : '') + ' aria-label="Ниже">↓</button>' +
+                    '<button type="button" class="btn btn--sm btn--danger" data-del-inc="' + idx + '">Удалить</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+        const inclusionsPanelHtml =
+          '<div class="panel" id="inclusions-admin-panel">' +
+            '<div class="service-group-head">' +
+              '<div>' +
+                '<h2 class="works-title">По умолчанию входит в каждый визит</h2>' +
+                '<p class="section-subtitle">4 пункта под прайсом, которые входят в стоимость услуги без доплаты.</p>' +
+              '</div>' +
+              '<button type="button" class="btn btn--primary btn--sm" id="add-inc-btn">+ Добавить пункт</button>' +
+            '</div>' +
+            '<div class="service-rows">' + inclusionsRowsHtml + '</div>' +
+          '</div>';
+
         contentEl.innerHTML =
           '<div class="section-header">' +
             '<div>' +
@@ -2020,7 +2089,7 @@
             '</div>' +
             '<input class="input" style="max-width:280px;" type="search" id="service-search-input" placeholder="Поиск услуги…" value="' + escapeAttr(serviceSearch) + '" aria-label="Поиск услуги">' +
           '</div>' +
-          '<div class="service-groups-stack">' + groupsHtml + '</div>';
+          '<div class="service-groups-stack">' + groupsHtml + inclusionsPanelHtml + '</div>';
 
         const svcSearchEl = document.getElementById('service-search-input');
         if (svcSearchEl) {
@@ -2105,6 +2174,58 @@
             const iIdx = parseInt(parts[2], 10);
             db.services[col][gIdx].items.splice(iIdx, 1);
             persistDb('Услуга удалена');
+            renderServicesTab();
+          });
+        });
+
+        // Inclusions CRUD
+        const addIncBtn = document.getElementById('add-inc-btn');
+        if (addIncBtn) {
+          addIncBtn.addEventListener('click', function () {
+            db.inclusions = db.inclusions || [];
+            db.inclusions.push({
+              id: 'inc-' + Date.now(),
+              title: 'Новый этап визита',
+              desc: 'Короткое описание без доплат.'
+            });
+            persistDb('Пункт добавлен');
+            renderServicesTab();
+          });
+        }
+
+        document.querySelectorAll('[data-inc-k]').forEach(function (el) {
+          function syncIncField() {
+            const idx = parseInt(el.getAttribute('data-inc-idx'), 10);
+            const key = el.getAttribute('data-inc-k');
+            if (!db.inclusions || !db.inclusions[idx]) return;
+            db.inclusions[idx][key] = el.value;
+            persistDb();
+          }
+          el.addEventListener('input', syncIncField);
+          el.addEventListener('change', syncIncField);
+        });
+
+        document.querySelectorAll('[data-move-inc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!db.inclusions) return;
+            const parts = btn.getAttribute('data-move-inc').split(':');
+            const idx = parseInt(parts[0], 10);
+            const delta = parseInt(parts[1], 10);
+            const target = idx + delta;
+            if (target < 0 || target >= db.inclusions.length) return;
+            const row = db.inclusions.splice(idx, 1)[0];
+            db.inclusions.splice(target, 0, row);
+            persistDb('Порядок пунктов обновлён');
+            renderServicesTab();
+          });
+        });
+
+        document.querySelectorAll('[data-del-inc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!db.inclusions) return;
+            const idx = parseInt(btn.getAttribute('data-del-inc'), 10);
+            db.inclusions.splice(idx, 1);
+            persistDb('Пункт удалён');
             renderServicesTab();
           });
         });
@@ -2240,6 +2361,281 @@
             db.lookbook.splice(idx, 1);
             persistDb('Фото удалено из галереи');
             renderLookbookTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 3A. REVIEWS ("ОТЗЫВЫ ГОСТЕЙ")
+      // =========================================================================
+      function renderReviewsTab() {
+        const reviews = db.reviews || [];
+        const cardsHtml = !reviews.length
+          ? '<div class="empty-state"><p>Список отзывов пуст.</p><button type="button" class="btn btn--primary" id="add-review-empty-btn">+ Добавить отзыв</button></div>'
+          : '<div class="lookbook-admin-grid">' +
+            reviews.map(function (rev, idx) {
+              return (
+                '<div class="lookbook-admin-card">' +
+                  '<div class="lookbook-admin-head">' +
+                    '<span class="work-row-index tabular">Отзыв ' + String(idx + 1).padStart(2, '0') + '</span>' +
+                    '<div class="inline-actions">' +
+                      '<button type="button" class="btn btn--sm" data-move-rev="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Раньше">↑</button>' +
+                      '<button type="button" class="btn btn--sm" data-move-rev="' + idx + ':1"' + (idx === reviews.length - 1 ? ' disabled' : '') + ' aria-label="Позже">↓</button>' +
+                      '<button type="button" class="btn btn--sm btn--danger" data-del-rev="' + idx + '">Удалить</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="form-grid form-grid--2">' +
+                    '<div>' +
+                      '<label class="field-label">Имя гостя</label>' +
+                      '<input class="input" type="text" data-rev-field="author" data-ridx="' + idx + '" value="' + escapeAttr(rev.author) + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Источник (2ГИС / Яндекс / YClients)</label>' +
+                      '<input class="input" type="text" data-rev-field="source" data-ridx="' + idx + '" value="' + escapeAttr(rev.source) + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Мастер (например, Марина)</label>' +
+                      '<input class="input" type="text" data-rev-field="master" data-ridx="' + idx + '" value="' + escapeAttr(rev.master || '') + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Услуга / детали визита</label>' +
+                      '<input class="input" type="text" data-rev-field="visit" data-ridx="' + idx + '" value="' + escapeAttr(rev.visit || '') + '">' +
+                    '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Оценка</label>' +
+                    '<input class="input tabular" style="max-width:120px;" type="text" data-rev-field="rating" data-ridx="' + idx + '" value="' + escapeAttr(rev.rating || '5.0') + '">' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Текст отзыва</label>' +
+                    '<textarea class="textarea" data-rev-field="text" data-ridx="' + idx + '">' + escapeHtml(rev.text) + '</textarea>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Живые отзывы гостей</h1>' +
+              '<p class="section-subtitle">Отзывы из 2ГИС, Яндекса и YClients с привязкой к мастеру — клик по имени мастера открывает его досье.</p>' +
+            '</div>' +
+            '<button type="button" class="btn btn--primary" id="add-review-btn">+ Добавить отзыв</button>' +
+          '</div>' +
+          cardsHtml;
+
+        function addReviewItem() {
+          db.reviews = db.reviews || [];
+          db.reviews.push({
+            id: 'rev-' + Date.now(),
+            author: 'Гость барбершопа',
+            source: '2ГИС',
+            rating: '5.0',
+            master: 'Марина',
+            visit: 'Мужская стрижка',
+            text: '«Отличная стрижка, всё по делу и без лишних слов.»'
+          });
+          persistDb('Отзыв добавлен');
+          renderReviewsTab();
+        }
+
+        const addRevBtn = document.getElementById('add-review-btn');
+        if (addRevBtn) addRevBtn.addEventListener('click', addReviewItem);
+        const addRevEmpty = document.getElementById('add-review-empty-btn');
+        if (addRevEmpty) addRevEmpty.addEventListener('click', addReviewItem);
+
+        document.querySelectorAll('[data-rev-field]').forEach(function (el) {
+          function syncRevField() {
+            const key = el.getAttribute('data-rev-field');
+            const idx = parseInt(el.getAttribute('data-ridx'), 10);
+            if (!db.reviews || !db.reviews[idx]) return;
+            db.reviews[idx][key] = el.value;
+            persistDb();
+          }
+          el.addEventListener('input', syncRevField);
+          el.addEventListener('change', syncRevField);
+        });
+
+        document.querySelectorAll('[data-move-rev]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!db.reviews) return;
+            const parts = btn.getAttribute('data-move-rev').split(':');
+            const idx = parseInt(parts[0], 10);
+            const delta = parseInt(parts[1], 10);
+            const target = idx + delta;
+            if (target < 0 || target >= db.reviews.length) return;
+            const item = db.reviews.splice(idx, 1)[0];
+            db.reviews.splice(target, 0, item);
+            persistDb('Порядок отзывов обновлён');
+            renderReviewsTab();
+          });
+        });
+
+        document.querySelectorAll('[data-del-rev]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!db.reviews) return;
+            const idx = parseInt(btn.getAttribute('data-del-rev'), 10);
+            db.reviews.splice(idx, 1);
+            persistDb('Отзыв удалён');
+            renderReviewsTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 3B. SHOWCASE ("СТАЙЛИНГ И СЕРТИФИКАТЫ")
+      // =========================================================================
+      function renderShowcaseTab() {
+        const items = db.showcase || [];
+        const cardsHtml = !items.length
+          ? '<div class="empty-state"><p>Витрина пуста.</p><button type="button" class="btn btn--primary" id="add-showcase-empty-btn">+ Добавить позицию</button></div>'
+          : '<div class="lookbook-admin-grid">' +
+            items.map(function (item, idx) {
+              return (
+                '<div class="lookbook-admin-card">' +
+                  '<div class="lookbook-admin-head">' +
+                    '<span class="work-row-index tabular">Витрина ' + String(idx + 1).padStart(2, '0') + '</span>' +
+                    '<div class="inline-actions">' +
+                      '<button type="button" class="btn btn--sm" data-move-show="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Раньше">↑</button>' +
+                      '<button type="button" class="btn btn--sm" data-move-show="' + idx + ':1"' + (idx === items.length - 1 ? ' disabled' : '') + ' aria-label="Позже">↓</button>' +
+                      '<button type="button" class="btn btn--sm btn--danger" data-del-show="' + idx + '">Удалить</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="media-editor">' +
+                    '<div class="media-preview media-preview--square"><img src="' + escapeAttr(item.src) + '" alt="' + escapeAttr(item.alt || item.title) + '"></div>' +
+                    '<div class="media-controls">' +
+                      '<div class="media-buttons">' +
+                        '<label class="btn btn--sm" tabindex="0"><span>Загрузить фото</span><input type="file" accept="image/*" class="file-input-hidden" data-upload-show="' + idx + '"></label>' +
+                        '<select class="select" style="width:auto;min-width:170px;" data-show-preset="' + idx + '">' + buildPresetOptionsHtml(item.src) + '</select>' +
+                      '</div>' +
+                      '<input class="input" type="text" data-show-field="src" data-sidx="' + idx + '" value="' + escapeAttr(item.src) + '" placeholder="Путь к файлу">' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="form-grid form-grid--2">' +
+                    '<div>' +
+                      '<label class="field-label">Метка сверху</label>' +
+                      '<input class="input" type="text" data-show-field="kicker" data-sidx="' + idx + '" value="' + escapeAttr(item.kicker || '') + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Цена или статус</label>' +
+                      '<input class="input tabular" type="text" data-show-field="priceLabel" data-sidx="' + idx + '" value="' + escapeAttr(item.priceLabel || '') + '">' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="form-grid">' +
+                    '<div>' +
+                      '<label class="field-label">Название</label>' +
+                      '<input class="input" type="text" data-show-field="title" data-sidx="' + idx + '" value="' + escapeAttr(item.title) + '">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Описание</label>' +
+                      '<textarea class="textarea" data-show-field="desc" data-sidx="' + idx + '">' + escapeHtml(item.desc || '') + '</textarea>' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Alt-подпись фото</label>' +
+                      '<input class="input" type="text" data-show-field="alt" data-sidx="' + idx + '" value="' + escapeAttr(item.alt || '') + '">' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Стайлинг и сертификаты</h1>' +
+              '<p class="section-subtitle">Мини-витрина подарочных сертификатов и уходовых средств в барбершопе.</p>' +
+            '</div>' +
+            '<button type="button" class="btn btn--primary" id="add-showcase-btn">+ Добавить позицию</button>' +
+          '</div>' +
+          cardsHtml;
+
+        function addShowcaseItem() {
+          db.showcase = db.showcase || [];
+          db.showcase.push({
+            id: 'item-' + Date.now(),
+            kicker: 'В зале MMC',
+            title: 'Новая позиция витрины',
+            priceLabel: 'в наличии у стойки',
+            desc: 'Описание средства или сертификата.',
+            src: 'img/showcase-morgans.webp',
+            alt: 'Стайлинг в MMC Барбершоп'
+          });
+          persistDb('Позиция добавлена в витрину');
+          renderShowcaseTab();
+        }
+
+        const addShowBtn = document.getElementById('add-showcase-btn');
+        if (addShowBtn) addShowBtn.addEventListener('click', addShowcaseItem);
+        const addShowEmpty = document.getElementById('add-showcase-empty-btn');
+        if (addShowEmpty) addShowEmpty.addEventListener('click', addShowcaseItem);
+
+        document.querySelectorAll('[data-upload-show]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const idx = parseInt(inp.getAttribute('data-upload-show'), 10);
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            compressImageFile(file, 960, function (err, dataUrl) {
+              if (err) { showToast(err.message, true); return; }
+              if (!db.showcase || !db.showcase[idx]) return;
+              db.showcase[idx].src = dataUrl;
+              persistDb('Фото витрины обновлено');
+              renderShowcaseTab();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-show-preset]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            if (!sel.value) return;
+            const idx = parseInt(sel.getAttribute('data-show-preset'), 10);
+            if (!db.showcase || !db.showcase[idx]) return;
+            db.showcase[idx].src = sel.value;
+            persistDb('Фото выбрано');
+            renderShowcaseTab();
+          });
+        });
+
+        document.querySelectorAll('[data-show-field]').forEach(function (inp) {
+          function syncShowField() {
+            const key = inp.getAttribute('data-show-field');
+            const idx = parseInt(inp.getAttribute('data-sidx'), 10);
+            if (!db.showcase || !db.showcase[idx]) return;
+            db.showcase[idx][key] = inp.value;
+            persistDb();
+            if (key === 'src') {
+              const card = inp.closest('.lookbook-admin-card');
+              const img = card ? card.querySelector('.media-preview img') : null;
+              if (img) img.src = inp.value || 'img/showcase-morgans.webp';
+            }
+          }
+          inp.addEventListener('input', syncShowField);
+          inp.addEventListener('change', syncShowField);
+        });
+
+        document.querySelectorAll('[data-move-show]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!db.showcase) return;
+            const parts = btn.getAttribute('data-move-show').split(':');
+            const idx = parseInt(parts[0], 10);
+            const delta = parseInt(parts[1], 10);
+            const target = idx + delta;
+            if (target < 0 || target >= db.showcase.length) return;
+            const item = db.showcase.splice(idx, 1)[0];
+            db.showcase.splice(target, 0, item);
+            persistDb('Порядок витрины обновлён');
+            renderShowcaseTab();
+          });
+        });
+
+        document.querySelectorAll('[data-del-show]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!db.showcase) return;
+            const idx = parseInt(btn.getAttribute('data-del-show'), 10);
+            db.showcase.splice(idx, 1);
+            persistDb('Позиция удалена из витрины');
+            renderShowcaseTab();
           });
         });
       }
