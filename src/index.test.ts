@@ -263,14 +263,16 @@ test('uses centered adaptive scroll-shrinking rounded capsule header and continu
   assert.ok(html.includes('class="marble-veins-svg"'));
   assert.equal(html.includes('class="section section--paper"'), false);
   assert.ok(html.includes('class="section section--seamless"'));
-  assert.ok(html.includes('feTurbulence'));
+  assert.ok(html.includes('--grain-tex: url("data:image/png;base64,'));
+  assert.equal(html.includes('feTurbulence'), false);
   assert.ok(html.includes('--text: #ECE6DA'));
 });
 
 test('reveals master cards one-by-one per row with smooth bidirectional barber scissor cut', () => {
   assert.ok(html.includes("card.setAttribute('data-master-cut', '')"));
-  assert.ok(html.includes('masterCardCutOpen'));
-  assert.ok(html.includes('masterCardCutClose'));
+  assert.ok(html.includes('masterCardVeilOpen'));
+  assert.ok(html.includes('masterCardVeilClose'));
+  assert.equal(html.includes('void card.offsetWidth'), false);
   assert.ok(html.includes('masterCutSweepOpen'));
   assert.ok(html.includes('masterCutSweepClose'));
   assert.ok(html.includes('is-cutting-close'));
