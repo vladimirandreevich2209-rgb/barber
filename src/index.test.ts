@@ -751,4 +751,14 @@ test('promo countdown timers support visit (30-60m) and calendar deadline modes 
   assert.ok(adminHtml.includes('data-promo-expire'));
 });
 
+test('footer developer credit links to ПУЛЬС with local brand logo asset', () => {
+  assert.ok(html.includes('href="https://vladimirandreevich2209-rgb.github.io/digital/#top"'));
+  assert.ok(html.includes('Разработка сайта — ПУЛЬС'));
+  assert.ok(html.includes('src="assets/aistudio/image_69e78f5f.png"'));
+  assert.equal(
+    fs.existsSync(path.resolve(process.cwd(), 'public', 'assets', 'aistudio', 'image_69e78f5f.png')),
+    true,
+    'Missing ПУЛЬС logo asset'
+  );
+});
 

@@ -2818,6 +2818,38 @@
       border-bottom-color: var(--text);
     }
 
+    .footer-dev--brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .footer-dev--brand:hover {
+      border-bottom-color: transparent;
+    }
+
+    .footer-dev-text {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 1px;
+      transition: border-color 160ms var(--ease);
+    }
+
+    .footer-dev--brand:hover .footer-dev-text {
+      border-bottom-color: var(--text);
+    }
+
+    .footer-dev-logo {
+      width: 22px;
+      height: 20px;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: lighten;
+      border-radius: 3px;
+      display: block;
+    }
+
     /* 5.5 AEO / GEO FAQ BOARD */
     .faq-board {
       border-top: 1px solid rgba(236, 230, 218, 0.22);
@@ -3261,6 +3293,10 @@
     }
 
     @media (min-width: 768px) {
+      body.has-promo-float .contacts-section {
+        padding-bottom: 176px;
+      }
+
       .promo-float-bar {
         left: auto;
         right: 24px;
@@ -4760,8 +4796,9 @@
               <span>© MMC БАРБЕРШОП by Marina Bazhinova · Mari Men's Cuts</span>
               <div class="footer-legal-links">
                 <a href="admin.html" class="footer-dev">Админ-панель</a>
-                <a href="https://orientir-dv.ru" target="_blank" rel="noopener noreferrer" class="footer-dev">
-                  Разработка сайта — ОРИЕНТИР
+                <a href="https://vladimirandreevich2209-rgb.github.io/digital/#top" target="_blank" rel="noopener noreferrer" class="footer-dev footer-dev--brand">
+                  <img class="footer-dev-logo" src="assets/aistudio/image_69e78f5f.png" width="22" height="20" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                  <span class="footer-dev-text">Разработка сайта — ПУЛЬС</span>
                 </a>
               </div>
             </div>
