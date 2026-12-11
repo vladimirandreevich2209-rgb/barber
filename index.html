@@ -5393,15 +5393,19 @@
       }
 
       function renderPromosFromStore() {
-        const promoState = db.promos || { displayMode: 'off', items: [] };
-        const mode = promoState.displayMode || 'off';
+        const promoState = db.promos || { items: [] };
+        const legacyMode = promoState.displayMode || 'always';
         const nowMs = Date.now();
         const timersMap = readPromoTimersMap();
         let timersMutated = false;
 
-        const visibleEntries = [];
+        const inlineEntries = [];
+        const floatingEntries = [];
         (Array.isArray(promoState.items) ? promoState.items : []).forEach(function (item) {
           if (!item || item.active === false || !String(item.title || '').trim()) return;
+          const itemMode = item.displayMode || legacyMode || 'always';
+          if (itemMode === 'off') return;
+
           const cd = store.resolvePromoCountdownState
             ? store.resolvePromoCountdownState(item, nowMs, timersMap)
             : null;
@@ -5409,31 +5413,36 @@
             timersMap[cd.key] = cd.endMs;
             timersMutated = true;
           }
+          let effectiveCd = cd;
           if (cd && cd.expired) {
             if (item.onExpire !== 'keep') {
               return;
             }
-            visibleEntries.push({ item: item, countdown: null });
-            return;
+            effectiveCd = null;
           }
-          visibleEntries.push({ item: item, countdown: cd });
+          const entry = { item: item, countdown: effectiveCd, mode: itemMode };
+          if (itemMode === 'always' || itemMode === 'once' || itemMode === 'inline') {
+            inlineEntries.push(entry);
+          }
+          if (itemMode === 'always' || itemMode === 'once' || itemMode === 'sticky') {
+            floatingEntries.push(entry);
+          }
         });
 
         if (timersMutated) {
           writePromoTimersMap(timersMap);
         }
 
-        promoCurrentMode = mode;
         promoActiveCountdowns = [];
         const countdownById = new Map();
 
         if (promoStripSectionEl && promoStripGridEl) {
-          const showInline = visibleEntries.length > 0 && (mode === 'always' || mode === 'once' || mode === 'inline');
+          const showInline = inlineEntries.length > 0;
           promoStripGridEl.innerHTML = '';
           promoStripSectionEl.hidden = !showInline;
           if (showInline) {
-            promoStripGridEl.classList.toggle('is-multi', visibleEntries.length > 1);
-            visibleEntries.forEach(function (entry) {
+            promoStripGridEl.classList.toggle('is-multi', inlineEntries.length > 1);
+            inlineEntries.forEach(function (entry) {
               const item = entry.item;
               const cd = entry.countdown;
               const card = document.createElement('article');
@@ -5522,8 +5531,8 @@
             window.clearTimeout(promoOnceTimer);
             promoOnceTimer = null;
           }
-          const showFloat = visibleEntries.length > 0 && (mode === 'always' || mode === 'sticky' || mode === 'once');
-          if (!showFloat) {
+          if (!floatingEntries.length) {
+            promoCurrentMode = 'off';
             promoCurrentFloatKey = '';
             promoFloatBarEl.hidden = true;
             promoFloatBarEl.classList.remove('is-visible');
@@ -5531,10 +5540,11 @@
             startPromoCountdownTicker();
             return;
           }
-          const primaryEntry = visibleEntries[0];
+          const primaryEntry = floatingEntries[0];
           const primary = primaryEntry.item;
           const primaryCd = primaryEntry.countdown;
-          const nextFloatKey = mode + ':' + primary.id + ':' + primary.title;
+          promoCurrentMode = primaryEntry.mode;
+          const nextFloatKey = promoCurrentMode + ':' + primary.id + ':' + primary.title;
           if (nextFloatKey !== promoCurrentFloatKey) {
             promoClosedInView = false;
             delete promoFloatBarEl.dataset.onceElapsed;
@@ -5580,7 +5590,7 @@
             applyPromoLinkAttributes(promoFloatCtaEl, primary.ctaHref);
           }
 
-          if (mode === 'once') {
+          if (promoCurrentMode === 'once') {
             promoOnceTimer = window.setTimeout(function () {
               promoFloatBarEl.dataset.onceElapsed = '1';
               evaluateFloatingPromoVisibility();

@@ -507,11 +507,11 @@
       }
     ],
     promos: {
-      displayMode: 'always',
       items: [
         {
           id: 'promo-cosmetics',
           active: true,
+          displayMode: 'always',
           kicker: 'Акция в зале',
           title: 'Скидка 10% на стрижку при покупке косметики',
           details: 'Возьмите стайлинг Morgan\'s, тоник Reuzel или уход Proraso во время визита — применим скидку на стрижку сразу на стойке.',
@@ -526,6 +526,7 @@
         {
           id: 'promo-holiday',
           active: false,
+          displayMode: 'once',
           kicker: 'Новогодняя акция',
           title: 'Скидки к Новому году на комплексы и сертификаты',
           details: 'Выгодные условия на комбо «Стрижка + Борода» и подарочные сертификаты в чёрном конверте с сургучной печатью.',
@@ -895,23 +896,26 @@
     if (!rawPromos || typeof rawPromos !== 'object') {
       return clone(fallback);
     }
-    var mode = String(rawPromos.displayMode || fallback.displayMode).trim();
-    if (validModes.indexOf(mode) === -1) {
-      mode = fallback.displayMode;
-    }
+    var legacyMode = typeof rawPromos.displayMode === 'string' && validModes.indexOf(rawPromos.displayMode.trim()) !== -1
+      ? rawPromos.displayMode.trim()
+      : 'always';
     var rawItems = Array.isArray(rawPromos.items) ? rawPromos.items : fallback.items;
     var items = rawItems
       .filter(function (item) {
         return item && String(item.title || '').trim().length > 0;
       })
       .map(function (item, idx) {
+        var rawItemMode = typeof item.displayMode === 'string' ? item.displayMode.trim() : '';
+        var itemMode = validModes.indexOf(rawItemMode) !== -1 ? rawItemMode : legacyMode;
+        var isActive = item.active !== false && itemMode !== 'off';
         var tType = String(item.timerType || 'none').trim();
         if (validTimerTypes.indexOf(tType) === -1) tType = 'none';
         var onExpire = String(item.onExpire || 'hide').trim();
         if (validExpireModes.indexOf(onExpire) === -1) onExpire = 'hide';
         return {
           id: String(item.id || ('promo-' + (idx + 1))).trim() || ('promo-' + (idx + 1)),
-          active: item.active !== false,
+          active: isActive,
+          displayMode: itemMode,
           kicker: String(item.kicker !== undefined ? item.kicker : 'Акция').trim() || 'Акция',
           title: String(item.title).trim(),
           details: String(item.details || '').trim(),
@@ -926,7 +930,6 @@
       });
 
     return {
-      displayMode: mode,
       items: items
     };
   }

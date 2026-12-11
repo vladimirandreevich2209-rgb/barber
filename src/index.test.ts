@@ -36,10 +36,11 @@ const store = require(path.resolve(process.cwd(), 'public', 'mmc-store.js')) as 
     reviews: Array<{ id: string; author: string; source: string; rating: string; master: string; visit: string; text: string }>;
     showcase: Array<{ id: string; kicker: string; title: string; priceLabel: string; desc: string; src: string; alt: string }>;
     promos: {
-      displayMode: string;
+      displayMode?: string;
       items: Array<{
         id: string;
         active: boolean;
+        displayMode: string;
         kicker: string;
         title: string;
         details: string;
@@ -415,9 +416,9 @@ test('standalone admin.html footer demo button, username+password login gate, an
   assert.ok(adminHtml.includes('data-tab="security"'));
   assert.ok(adminHtml.includes('id="add-master-btn"'));
   assert.ok(adminHtml.includes('id="add-work-btn"'));
-  assert.ok(adminHtml.includes('id="export-json-btn"'));
-  assert.ok(adminHtml.includes('id="import-json-btn"'));
-  assert.ok(adminHtml.includes('id="reset-db-btn"'));
+  assert.ok(!adminHtml.includes('id="export-json-btn"'));
+  assert.ok(!adminHtml.includes('id="import-json-btn"'));
+  assert.ok(!adminHtml.includes('id="reset-db-btn"'));
   assert.equal(/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(adminHtml), false, 'Admin page must use local bundled fonts only');
 
   const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')) as {
@@ -625,11 +626,12 @@ test('includes visit inclusions, live 2GIS master-linked reviews, styling/certif
   assert.ok(adminHtml.includes('renderShowcaseTab'));
 });
 
-test('MMC_STORE and UI support responsive promotional signage modes, XSS href sanitization, and admin management', () => {
+test('MMC_STORE and UI support per-card promotional signage modes, legacy migration, XSS href sanitization, and admin management', () => {
   const defaults = store.getDefaultData();
-  assert.equal(defaults.promos.displayMode, 'always');
   assert.ok(defaults.promos.items.length >= 2);
   assert.equal(defaults.promos.items[0].active, true);
+  assert.equal(defaults.promos.items[0].displayMode, 'always');
+  assert.equal(defaults.promos.items[1].displayMode, 'once');
   assert.ok(defaults.promos.items[0].title.includes('10%'));
   assert.equal(defaults.promos.items[0].ctaHref, '#showcase');
 
@@ -639,12 +641,20 @@ test('MMC_STORE and UI support responsive promotional signage modes, XSS href sa
   assert.equal(store.sanitizePromoHref('javascript:alert(1)'), '#services');
   assert.equal(store.sanitizePromoHref('data:text/html,<script>'), '#services');
 
+  // Per-card displayMode + legacy top-level displayMode fallback
   const dirty = store.getDefaultData();
-  dirty.promos.displayMode = 'invalid_mode';
+  dirty.promos.items[0].displayMode = 'invalid_mode';
+  dirty.promos.displayMode = 'inline';
   dirty.promos.items[0].ctaHref = 'javascript:alert(document.cookie)';
   const normalized = store.normalizeData(dirty);
-  assert.equal(normalized.promos.displayMode, 'always');
+  assert.equal(normalized.promos.items[0].displayMode, 'inline');
   assert.equal(normalized.promos.items[0].ctaHref, '#services');
+
+  const offCard = store.getDefaultData();
+  offCard.promos.items[0].displayMode = 'off';
+  const normalizedOff = store.normalizeData(offCard);
+  assert.equal(normalizedOff.promos.items[0].displayMode, 'off');
+  assert.equal(normalizedOff.promos.items[0].active, false);
 
   // DOM & Admin wiring
   assert.ok(html.includes('id="promo-strip-section"'));
@@ -655,7 +665,8 @@ test('MMC_STORE and UI support responsive promotional signage modes, XSS href sa
 
   assert.ok(adminHtml.includes('data-tab="promos"'));
   assert.ok(adminHtml.includes('renderPromosTab'));
-  assert.ok(adminHtml.includes('id="promo-display-mode"'));
+  assert.ok(adminHtml.includes('data-promo-display-mode'));
+  assert.ok(!adminHtml.includes('id="promo-display-mode"'));
   assert.ok(adminHtml.includes('id="preset-promo-holiday-btn"'));
   assert.ok(adminHtml.includes('id="preset-promo-cosmetics-btn"'));
   assert.ok(adminHtml.includes('id="add-promo-btn"'));

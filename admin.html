@@ -346,29 +346,6 @@
       color: var(--text);
     }
 
-    .sidebar-tools {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .sidebar-tools .btn--danger {
-      grid-column: 1 / -1;
-    }
-
-    @media (min-width: 960px) {
-      .sidebar-tools {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .sidebar-tools .btn--danger {
-        grid-column: auto;
-      }
-    }
-
     /* MAIN WORKSPACE */
     .admin-main {
       display: flex;
@@ -1075,13 +1052,6 @@
           <span class="nav-tab-count">🔑</span>
         </button>
       </nav>
-
-      <div class="sidebar-tools">
-        <button type="button" class="btn btn--sm" id="export-json-btn">Экспорт JSON</button>
-        <button type="button" class="btn btn--sm" id="import-json-btn">Импорт JSON</button>
-        <input type="file" id="import-json-input" accept="application/json,.json" class="file-input-hidden">
-        <button type="button" class="btn btn--sm btn--danger" id="reset-db-btn">Сбросить по умолчанию</button>
-      </div>
     </aside>
 
     <!-- MAIN WORKSPACE -->
@@ -1127,8 +1097,6 @@
       let selectedMasterIdx = 0;
       let masterSearch = '';
       let serviceSearch = '';
-      let resetConfirmArmed = false;
-      let resetConfirmTimer = null;
       let deleteMasterArmedId = null;
       let toastTimer = null;
       let serverSaveTimer = null;
@@ -2677,17 +2645,27 @@
 
       function renderPromosTab() {
         if (!db.promos || typeof db.promos !== 'object') {
-          db.promos = { displayMode: 'always', items: [] };
+          db.promos = { items: [] };
         }
         const promos = db.promos;
+        const legacyMode = promos.displayMode || 'always';
         const items = Array.isArray(promos.items) ? promos.items : [];
-        const activeItems = items.filter(function (it) { return it && it.active !== false; });
-        const previewItem = activeItems[0] || items[0] || null;
 
-        const modeOptionsHtml = (store.PROMO_DISPLAY_MODES || []).map(function (m) {
-          const selected = m.value === promos.displayMode ? ' selected' : '';
-          return '<option value="' + escapeAttr(m.value) + '"' + selected + '>' + escapeHtml(m.label) + '</option>';
-        }).join('');
+        function resolveCardMode(it) {
+          if (!it || it.active === false) return 'off';
+          return it.displayMode || legacyMode || 'always';
+        }
+
+        const inlineActiveCount = items.filter(function (it) {
+          const m = resolveCardMode(it);
+          return m === 'always' || m === 'once' || m === 'inline';
+        }).length;
+
+        const floatingItems = items.filter(function (it) {
+          const m = resolveCardMode(it);
+          return m === 'always' || m === 'once' || m === 'sticky';
+        });
+        const previewItem = floatingItems[0] || null;
 
         let previewTimerText = '';
         if (previewItem && previewItem.timerType && previewItem.timerType !== 'none' && store.resolvePromoCountdownState) {
@@ -2697,8 +2675,8 @@
           }
         }
 
-        const mobilePreviewHtml = !previewItem || promos.displayMode === 'off' || !activeItems.length
-          ? '<div style="font-size:12.5px;color:var(--muted);padding:10px 12px;border:1px dashed var(--border-strong);border-radius:6px;">Сейчас плавающая вывеска скрыта (выключен режим или нет активных акций).</div>'
+        const mobilePreviewHtml = !previewItem
+          ? '<div style="font-size:12.5px;color:var(--muted);padding:10px 12px;border:1px dashed var(--border-strong);border-radius:6px;">Ни у одной активной вывески не выбран показ внизу экрана («Постоянно», «Разовый баннер» или «Только закреплённый»).</div>'
           : (
             '<div style="max-width:390px;background:#EAE3D5;border:1px solid #C8BEA9;border-top:2px solid var(--accent);padding:5px 6px 5px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;border-radius:2px;">' +
               '<div style="min-width:0;">' +
@@ -2719,6 +2697,12 @@
                   const sel = opt.value === item.ctaHref ? ' selected' : '';
                   return '<option value="' + escapeAttr(opt.value) + '"' + sel + '>' + escapeHtml(opt.label) + '</option>';
                 }).join('');
+
+              const cardMode = resolveCardMode(item);
+              const modeOptionsHtml = (store.PROMO_DISPLAY_MODES || []).map(function (opt) {
+                const sel = opt.value === cardMode ? ' selected' : '';
+                return '<option value="' + escapeAttr(opt.value) + '"' + sel + '>' + escapeHtml(opt.label) + '</option>';
+              }).join('');
 
               const tType = item.timerType || 'none';
               const timerTypeOptions = (store.PROMO_TIMER_TYPES || []).map(function (opt) {
@@ -2773,7 +2757,7 @@
                 '<div class="lookbook-admin-card">' +
                   '<div class="lookbook-admin-head">' +
                     '<label class="checkbox-item" style="font-weight:700;">' +
-                      '<input type="checkbox" data-promo-active="' + idx + '"' + (item.active !== false ? ' checked' : '') + '>' +
+                      '<input type="checkbox" data-promo-active="' + idx + '"' + (cardMode !== 'off' ? ' checked' : '') + '>' +
                       '<span>Активна #' + String(idx + 1).padStart(2, '0') + '</span>' +
                     '</label>' +
                     '<div class="inline-actions">' +
@@ -2781,6 +2765,10 @@
                       '<button type="button" class="btn btn--sm" data-move-promo="' + idx + ':1"' + (idx === items.length - 1 ? ' disabled' : '') + ' aria-label="Позже">↓</button>' +
                       '<button type="button" class="btn btn--sm btn--danger" data-del-promo="' + idx + '">Удалить</button>' +
                     '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Где показывать эту вывеску</label>' +
+                    '<select class="select" data-promo-display-mode="' + idx + '">' + modeOptionsHtml + '</select>' +
                   '</div>' +
                   '<div class="form-grid form-grid--2">' +
                     '<div>' +
@@ -2828,7 +2816,7 @@
           '<div class="section-header">' +
             '<div>' +
               '<h1 class="section-title">Акционные вывески и баннеры</h1>' +
-              '<p class="section-subtitle">Настраивайте постоянные, разовые и срочные акции с таймером (на визит или до конкретной даты) под телефон и ПК.</p>' +
+              '<p class="section-subtitle">Режим показа («постоянно», «разовый баннер», «только на странице» или «только внизу») теперь задаётся отдельно внутри каждой карточки акции.</p>' +
             '</div>' +
             '<div class="inline-actions">' +
               '<button type="button" class="btn" id="preset-promo-holiday-btn">+ К Новому году</button>' +
@@ -2840,9 +2828,9 @@
           '<div class="panel" style="margin-bottom:20px;">' +
             '<div class="form-grid form-grid--2" style="align-items:start;">' +
               '<div>' +
-                '<label class="field-label" for="promo-display-mode">Режим показа вывесок</label>' +
-                '<select id="promo-display-mode" class="select">' + modeOptionsHtml + '</select>' +
-                '<p class="field-hint">В режиме «Разовый баннер» плашка появляется при прокрутке и запоминает закрытие на время визита. Таймер визита запоминается за браузером без обнуления при перезагрузке.</p>' +
+                '<span class="field-label">Как распределяются вывески</span>' +
+                '<div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px;">На странице: ' + inlineActiveCount + ' · Плавающих снизу: ' + floatingItems.length + '</div>' +
+                '<p class="field-hint" style="margin:0;">Каждая карточка сама решает, где появляться. В углу/внизу экрана показывается первая активная карточка с плавающим режимом («Постоянно», «Разовый» или «Только внизу»), остальные с показом на странице отображаются в общей ленте.</p>' +
               '</div>' +
               '<div>' +
                 '<span class="field-label">Превью нижней вывески на телефоне (390 px)</span>' +
@@ -2852,15 +2840,6 @@
           '</div>' +
 
           cardsHtml;
-
-        const modeSel = document.getElementById('promo-display-mode');
-        if (modeSel) {
-          modeSel.addEventListener('change', function () {
-            db.promos.displayMode = modeSel.value;
-            persistDb('Режим вывесок обновлён');
-            renderPromosTab();
-          });
-        }
 
         function pushPromo(preset) {
           db.promos.items = db.promos.items || [];
@@ -2875,6 +2854,7 @@
             pushPromo({
               id: 'promo-' + Date.now(),
               active: true,
+              displayMode: 'always',
               kicker: 'Спецпредложение',
               title: 'Новая акция барбершопа',
               details: 'Краткие условия акции для гостей на стойке или при записи.',
@@ -2899,6 +2879,7 @@
             pushPromo({
               id: 'promo-holiday-' + Date.now(),
               active: true,
+              displayMode: 'once',
               kicker: 'Новогодняя акция',
               title: 'Скидки к Новому году на комплексы и сертификаты',
               details: 'Специальная цена на комбо «Стрижка + Борода» и подарочные сертификаты в конвертах с сургучной печатью.',
@@ -2919,6 +2900,7 @@
             pushPromo({
               id: 'promo-cosmetics-' + Date.now(),
               active: true,
+              displayMode: 'always',
               kicker: 'Акция в зале',
               title: 'Купи косметику + закажи стрижку = −10%',
               details: 'При покупке любого стайлинга Morgan\'s, Reuzel или Proraso даём скидку 10% на стрижку сразу на стойке.',
@@ -2936,9 +2918,25 @@
         document.querySelectorAll('[data-promo-active]').forEach(function (chk) {
           chk.addEventListener('change', function () {
             const idx = parseInt(chk.getAttribute('data-promo-active'), 10);
-            if (!db.promos.items[idx]) return;
-            db.promos.items[idx].active = chk.checked;
+            const targetItem = db.promos.items[idx];
+            if (!targetItem) return;
+            targetItem.active = chk.checked;
+            if (chk.checked && (!targetItem.displayMode || targetItem.displayMode === 'off')) {
+              targetItem.displayMode = 'always';
+            }
             persistDb(chk.checked ? 'Вывеска включена' : 'Вывеска отключена');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-display-mode]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            const idx = parseInt(sel.getAttribute('data-promo-display-mode'), 10);
+            const targetItem = db.promos.items[idx];
+            if (!targetItem) return;
+            targetItem.displayMode = sel.value;
+            targetItem.active = sel.value !== 'off';
+            persistDb('Режим показа вывески обновлён');
             renderPromosTab();
           });
         });
@@ -3034,8 +3032,11 @@
             if (!db.promos.items || !db.promos.items[idx]) return;
             db.promos.items[idx][key] = el.value;
             persistDb();
-            const firstActive = db.promos.items.find(function (it) { return it && it.active !== false; }) || db.promos.items[0];
-            if (firstActive === db.promos.items[idx]) {
+            const firstFloating = db.promos.items.find(function (it) {
+              const m = resolveCardMode(it);
+              return m === 'always' || m === 'once' || m === 'sticky';
+            });
+            if (firstFloating === db.promos.items[idx]) {
               const pTitle = document.getElementById('promo-preview-title');
               const pCta = document.getElementById('promo-preview-cta');
               if (key === 'title' && pTitle) pTitle.textContent = el.value;
@@ -3406,83 +3407,6 @@
 
       document.getElementById('save-now-btn').addEventListener('click', function () {
         persistDb('Изменения сохранены и применены на сайте', true);
-      });
-
-      document.getElementById('export-json-btn').addEventListener('click', function () {
-        const jsonText = store.exportJson(db);
-        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'mmc-barbershop-db.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Файл базы данных mmc-barbershop-db.json скачан', false);
-      });
-
-      const importInput = document.getElementById('import-json-input');
-      document.getElementById('import-json-btn').addEventListener('click', function () {
-        importInput.value = '';
-        importInput.click();
-      });
-
-      importInput.addEventListener('change', function () {
-        const file = importInput.files && importInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function () {
-          try {
-            db = store.parseImportedJson(String(reader.result || ''));
-            selectedMasterIdx = 0;
-            persistDb('База успешно загружена из JSON', true);
-            renderActiveTab();
-          } catch (err) {
-            showToast(err.message || 'Ошибка чтения JSON', true);
-          }
-        };
-        reader.readAsText(file, 'utf-8');
-      });
-
-      const resetBtn = document.getElementById('reset-db-btn');
-      resetBtn.addEventListener('click', async function () {
-        if (!resetConfirmArmed) {
-          resetConfirmArmed = true;
-          resetBtn.textContent = 'Подтвердить сброс?';
-          if (resetConfirmTimer) window.clearTimeout(resetConfirmTimer);
-          resetConfirmTimer = window.setTimeout(function () {
-            resetConfirmArmed = false;
-            resetBtn.textContent = 'Сбросить по умолчанию';
-          }, 4000);
-          return;
-        }
-        resetConfirmArmed = false;
-        if (resetConfirmTimer) window.clearTimeout(resetConfirmTimer);
-        resetBtn.textContent = 'Сбросить по умолчанию';
-
-        if (isStaticDemoMode) {
-          db = store.resetData();
-        } else {
-          try {
-            const res = await apiFetch('api/admin/reset', { method: 'POST' });
-            if (res.status === 401) {
-              lockToAuthGate('Сессия истекла. Войдите снова.');
-              return;
-            }
-            const payload = await res.json().catch(function () { return {}; });
-            db = payload && payload.data ? store.normalizeData(payload.data) : store.resetData();
-          } catch (_) {
-            db = store.resetData();
-          }
-          store.resetData();
-        }
-        selectedMasterIdx = 0;
-        saveStatusEl.classList.remove('is-error');
-        saveStatusEl.textContent = 'Сброшено к исходным данным';
-        updateCounts();
-        renderActiveTab();
-        showToast('Восстановлены исходные данные сайта', false);
       });
 
       initAuthStatus();
