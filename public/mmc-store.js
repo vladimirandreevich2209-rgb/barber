@@ -51,6 +51,33 @@
     { value: 'texture', label: 'Сложные формы' }
   ];
 
+  var PROMO_DISPLAY_MODES = [
+    { value: 'always', label: 'Постоянно: на странице и внизу экрана' },
+    { value: 'once', label: 'Разовый баннер (1 раз за визит + на странице)' },
+    { value: 'inline', label: 'Только вывеска на странице' },
+    { value: 'sticky', label: 'Только закреплённый баннер внизу экрана' },
+    { value: 'off', label: 'Выключено' }
+  ];
+
+  var PROMO_TARGET_OPTIONS = [
+    { value: '#showcase', label: 'Витрина косметики и сертификатов (#showcase)' },
+    { value: '#services', label: 'Услуги и цены (#services)' },
+    { value: '#masters', label: 'Мастера (#masters)' },
+    { value: '#reviews', label: 'Отзывы гостей (#reviews)' },
+    { value: '#contacts', label: 'Контакты и запись (#contacts)' }
+  ];
+
+  var PROMO_TIMER_TYPES = [
+    { value: 'none', label: 'Без таймера (обычная вывеска)' },
+    { value: 'visit', label: 'Персональный таймер (30–60 мин с входа на сайт)' },
+    { value: 'deadline', label: 'Календарный дедлайн (до конкретной даты)' }
+  ];
+
+  var PROMO_EXPIRY_BEHAVIORS = [
+    { value: 'hide', label: 'Скрыть вывеску после окончания' },
+    { value: 'keep', label: 'Оставить как обычную акцию без таймера' }
+  ];
+
   var DEFAULT_DATA = {
     version: 1,
     services: {
@@ -478,7 +505,40 @@
         src: 'img/showcase-proraso.webp',
         alt: 'Лосьон после бритья Proraso Firenze с эвкалиптом и ментолом в MMC Барбершоп'
       }
-    ]
+    ],
+    promos: {
+      displayMode: 'always',
+      items: [
+        {
+          id: 'promo-cosmetics',
+          active: true,
+          kicker: 'Акция в зале',
+          title: 'Скидка 10% на стрижку при покупке косметики',
+          details: 'Возьмите стайлинг Morgan\'s, тоник Reuzel или уход Proraso во время визита — применим скидку на стрижку сразу на стойке.',
+          validUntil: 'Акция визита',
+          ctaText: 'К витрине',
+          ctaHref: '#showcase',
+          timerType: 'visit',
+          timerMinutes: 45,
+          timerEndAt: '',
+          onExpire: 'keep'
+        },
+        {
+          id: 'promo-holiday',
+          active: false,
+          kicker: 'Новогодняя акция',
+          title: 'Скидки к Новому году на комплексы и сертификаты',
+          details: 'Выгодные условия на комбо «Стрижка + Борода» и подарочные сертификаты в чёрном конверте с сургучной печатью.',
+          validUntil: 'До 31 декабря',
+          ctaText: 'Услуги и цены',
+          ctaHref: '#services',
+          timerType: 'deadline',
+          timerMinutes: 45,
+          timerEndAt: '2026-12-31T20:00',
+          onExpire: 'hide'
+        }
+      ]
+    }
   };
 
   function clone(value) {
@@ -723,6 +783,154 @@
       });
   }
 
+  function sanitizePromoHref(hrefText) {
+    var raw = String(hrefText || '').trim();
+    if (!raw) return '#services';
+    if (/^#[a-zA-Z0-9_-]{1,64}$/.test(raw)) {
+      return raw;
+    }
+    var httpUrl = sanitizeExternalHttpUrl(raw);
+    return httpUrl || '#services';
+  }
+
+  function normalizeTimerMinutes(rawVal) {
+    var num = parseInt(String(rawVal !== undefined && rawVal !== null ? rawVal : 45), 10);
+    if (!isFinite(num) || num < 5) return 45;
+    if (num > 1440) return 1440;
+    return num;
+  }
+
+  function normalizeTimerEndAt(rawText) {
+    var raw = String(rawText || '').trim();
+    if (!raw) return '';
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw)) {
+      var parsed = Date.parse(raw);
+      return isFinite(parsed) ? raw.slice(0, 16) : '';
+    }
+    var ms = Date.parse(raw);
+    if (!isFinite(ms)) return '';
+    var d = new Date(ms);
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function resolvePromoCountdownState(promo, nowMs, visitEndsMap) {
+    if (!promo || typeof promo !== 'object') return null;
+    var tType = promo.timerType || 'none';
+    var now = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
+    if (tType === 'none') return null;
+
+    if (tType === 'deadline') {
+      if (!promo.timerEndAt) return null;
+      var deadlineMs = Date.parse(promo.timerEndAt);
+      if (!isFinite(deadlineMs)) return null;
+      var diffDeadline = deadlineMs - now;
+      return {
+        timerType: 'deadline',
+        key: 'deadline:' + String(promo.id || '') + ':' + promo.timerEndAt,
+        endMs: deadlineMs,
+        remainingMs: Math.max(0, diffDeadline),
+        expired: diffDeadline <= 0,
+        shouldPersist: false
+      };
+    }
+
+    if (tType === 'visit') {
+      var mins = normalizeTimerMinutes(promo.timerMinutes);
+      var key = 'visit:' + String(promo.id || 'promo') + ':' + mins;
+      var map = visitEndsMap && typeof visitEndsMap === 'object' ? visitEndsMap : {};
+      var storedEnd = Number(map[key]);
+      var shouldPersist = false;
+      if (!isFinite(storedEnd) || storedEnd <= 0) {
+        storedEnd = now + mins * 60000;
+        shouldPersist = true;
+      }
+      var diffVisit = storedEnd - now;
+      return {
+        timerType: 'visit',
+        key: key,
+        endMs: storedEnd,
+        remainingMs: Math.max(0, diffVisit),
+        expired: diffVisit <= 0,
+        shouldPersist: shouldPersist
+      };
+    }
+
+    return null;
+  }
+
+  function formatPromoCountdown(remainingMs) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var safeMs = Math.max(0, Number(remainingMs) || 0);
+    if (safeMs <= 0) {
+      return { compact: '00:00', full: '00:00' };
+    }
+    var totalSec = Math.ceil(safeMs / 1000);
+    var days = Math.floor(totalSec / 86400);
+    if (days >= 1) {
+      var dHours = Math.floor((totalSec % 86400) / 3600);
+      var dMins = Math.floor((totalSec % 3600) / 60);
+      return {
+        compact: days + 'д ' + pad(dHours) + 'ч',
+        full: days + ' дн · ' + pad(dHours) + ':' + pad(dMins)
+      };
+    }
+    var hours = Math.floor(totalSec / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    if (hours >= 1) {
+      var hStr = pad(hours) + ':' + pad(mins) + ':' + pad(secs);
+      return { compact: hStr, full: hStr };
+    }
+    var mStr = pad(mins) + ':' + pad(secs);
+    return { compact: mStr, full: mStr };
+  }
+
+  function normalizePromos(rawPromos) {
+    var fallback = DEFAULT_DATA.promos;
+    var validModes = PROMO_DISPLAY_MODES.map(function (m) { return m.value; });
+    var validTimerTypes = PROMO_TIMER_TYPES.map(function (t) { return t.value; });
+    var validExpireModes = PROMO_EXPIRY_BEHAVIORS.map(function (e) { return e.value; });
+    if (!rawPromos || typeof rawPromos !== 'object') {
+      return clone(fallback);
+    }
+    var mode = String(rawPromos.displayMode || fallback.displayMode).trim();
+    if (validModes.indexOf(mode) === -1) {
+      mode = fallback.displayMode;
+    }
+    var rawItems = Array.isArray(rawPromos.items) ? rawPromos.items : fallback.items;
+    var items = rawItems
+      .filter(function (item) {
+        return item && String(item.title || '').trim().length > 0;
+      })
+      .map(function (item, idx) {
+        var tType = String(item.timerType || 'none').trim();
+        if (validTimerTypes.indexOf(tType) === -1) tType = 'none';
+        var onExpire = String(item.onExpire || 'hide').trim();
+        if (validExpireModes.indexOf(onExpire) === -1) onExpire = 'hide';
+        return {
+          id: String(item.id || ('promo-' + (idx + 1))).trim() || ('promo-' + (idx + 1)),
+          active: item.active !== false,
+          kicker: String(item.kicker !== undefined ? item.kicker : 'Акция').trim() || 'Акция',
+          title: String(item.title).trim(),
+          details: String(item.details || '').trim(),
+          validUntil: String(item.validUntil || '').trim(),
+          ctaText: String(item.ctaText !== undefined ? item.ctaText : 'Подробнее').trim() || 'Подробнее',
+          ctaHref: sanitizePromoHref(item.ctaHref),
+          timerType: tType,
+          timerMinutes: normalizeTimerMinutes(item.timerMinutes),
+          timerEndAt: normalizeTimerEndAt(item.timerEndAt),
+          onExpire: onExpire
+        };
+      });
+
+    return {
+      displayMode: mode,
+      items: items
+    };
+  }
+
   function normalizeData(raw) {
     if (!raw || typeof raw !== 'object') {
       return getDefaultData();
@@ -743,7 +951,8 @@
       contacts: normalizeContacts(raw.contacts),
       inclusions: normalizeInclusions(raw.inclusions),
       reviews: normalizeReviews(raw.reviews),
-      showcase: normalizeShowcase(raw.showcase)
+      showcase: normalizeShowcase(raw.showcase),
+      promos: normalizePromos(raw.promos)
     };
   }
 
@@ -801,7 +1010,7 @@
     } catch (_) {
       throw new Error('Некорректный JSON-файл: проверьте синтаксис.');
     }
-    if (!parsed || typeof parsed !== 'object' || (!parsed.masters && !parsed.services && !parsed.contacts && !parsed.lookbook && !parsed.reviews && !parsed.showcase)) {
+    if (!parsed || typeof parsed !== 'object' || (!parsed.masters && !parsed.services && !parsed.contacts && !parsed.lookbook && !parsed.reviews && !parsed.showcase && !parsed.promos)) {
       throw new Error('Файл не содержит данных сайта MMC БАРБЕРШОП.');
     }
     return normalizeData(parsed);
@@ -813,6 +1022,10 @@
     PRESET_IMAGES: PRESET_IMAGES,
     SERVICE_ICON_OPTIONS: SERVICE_ICON_OPTIONS,
     SPECIALTY_OPTIONS: SPECIALTY_OPTIONS,
+    PROMO_DISPLAY_MODES: PROMO_DISPLAY_MODES,
+    PROMO_TARGET_OPTIONS: PROMO_TARGET_OPTIONS,
+    PROMO_TIMER_TYPES: PROMO_TIMER_TYPES,
+    PROMO_EXPIRY_BEHAVIORS: PROMO_EXPIRY_BEHAVIORS,
     DEFAULT_DATA: DEFAULT_DATA,
     getDefaultData: getDefaultData,
     formatPrice: formatPrice,
@@ -820,6 +1033,11 @@
     buildMasterRoleText: buildMasterRoleText,
     sanitizeExternalHttpUrl: sanitizeExternalHttpUrl,
     sanitizeMediaSrc: sanitizeMediaSrc,
+    sanitizePromoHref: sanitizePromoHref,
+    normalizeTimerMinutes: normalizeTimerMinutes,
+    normalizeTimerEndAt: normalizeTimerEndAt,
+    resolvePromoCountdownState: resolvePromoCountdownState,
+    formatPromoCountdown: formatPromoCountdown,
     normalizeData: normalizeData,
     loadData: loadData,
     saveData: saveData,

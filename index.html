@@ -2908,6 +2908,492 @@
       max-width: 78ch;
     }
 
+    /* 2.5 BRANDED MMC PROMOTIONAL SIGNAGE (ALABASTER PARCHMENT + OBSIDIAN CREST + CRIMSON ACCENT) */
+    .promo-strip-section {
+      position: relative;
+      z-index: 2;
+      padding-block: 20px 0;
+      background: transparent;
+      contain: layout style;
+    }
+
+    @media (min-width: 1024px) {
+      .promo-strip-section {
+        padding-block: 28px 0;
+      }
+    }
+
+    .promo-strip-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .promo-strip-grid.is-multi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    .promo-strip-card {
+      position: relative;
+      background-color: var(--paper);
+      background-image: linear-gradient(135deg, #F2EDE1 0%, #EAE3D5 58%, #E3DAC8 100%);
+      color: var(--paper-ink);
+      border: 1px solid #C8BEA9;
+      border-top: 3px solid var(--accent);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56), inset 0 0 0 1px rgba(28, 26, 23, 0.08);
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .promo-strip-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(28, 26, 23, 0.14);
+      flex-shrink: 0;
+    }
+
+    .promo-strip-crest {
+      width: 58px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .promo-strip-brand-label {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--paper-muted);
+      white-space: nowrap;
+    }
+
+    @media (min-width: 820px) {
+      .promo-strip-grid:not(.is-multi) .promo-strip-card {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 28px;
+        padding: 22px 28px;
+      }
+
+      .promo-strip-grid:not(.is-multi) .promo-strip-brand {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 4px 22px 4px 0;
+        border-bottom: 0;
+        border-right: 1px solid rgba(28, 26, 23, 0.16);
+      }
+
+      .promo-strip-grid:not(.is-multi) .promo-strip-crest {
+        width: 78px;
+        height: 28px;
+      }
+    }
+
+    .promo-strip-copy {
+      min-width: 0;
+    }
+
+    .promo-strip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .promo-strip-kicker {
+      color: #B51B25;
+      font-weight: 700;
+    }
+
+    .promo-strip-sep {
+      color: #8C8373;
+    }
+
+    .promo-strip-valid {
+      color: var(--paper-muted);
+      font-weight: 600;
+    }
+
+    .promo-strip-title {
+      margin: 6px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.18rem, 2.05vw, 1.56rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--paper-ink);
+      text-wrap: balance;
+    }
+
+    .promo-strip-desc {
+      margin: 7px 0 0;
+      font-size: 13.5px;
+      line-height: 1.46;
+      color: #464037;
+      max-width: 60ch;
+    }
+
+    .promo-strip-aside {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 20px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(28, 26, 23, 0.14);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 820px) {
+      .promo-strip-grid:not(.is-multi) .promo-strip-aside {
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 12px;
+        padding-top: 0;
+        padding-left: 24px;
+        border-top: 0;
+        border-left: 1px solid rgba(28, 26, 23, 0.16);
+      }
+    }
+
+    .promo-strip-timer-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    @media (min-width: 820px) {
+      .promo-strip-grid:not(.is-multi) .promo-strip-timer-box {
+        align-items: flex-end;
+        text-align: right;
+      }
+    }
+
+    .promo-strip-timer-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+    }
+
+    .promo-strip-timer {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.38rem, 2.2vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      color: #B51B25;
+      white-space: nowrap;
+    }
+
+    .promo-strip-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 22px;
+      border: 1px solid var(--accent);
+      background-color: var(--accent);
+      color: #F4EFE4;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .promo-strip-cta:hover {
+      background-color: var(--paper-ink);
+      border-color: var(--paper-ink);
+      color: #F4EFE4;
+    }
+
+    /* FLOATING BRANDED SIGNBOARD (MOBILE PARCHMENT DOCK <= 54PX + DESKTOP PARCHMENT PLAQUE) */
+    .promo-float-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 44;
+      background-color: var(--paper);
+      color: var(--paper-ink);
+      border-top: 2px solid var(--accent);
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      padding: 3px 4px calc(3px + env(safe-area-inset-bottom, 0px)) 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+      transform: translate3d(0, calc(100% + 28px), 0);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 320ms var(--ease), opacity 240ms var(--ease), visibility 320ms var(--ease);
+    }
+
+    .promo-float-bar.is-visible {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .promo-float-head {
+      display: none;
+    }
+
+    .promo-float-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: 2px;
+    }
+
+    .promo-float-timer-mobile {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #B51B25;
+      margin-bottom: 2px;
+    }
+
+    .promo-float-timer-mobile[hidden] {
+      display: none;
+    }
+
+    .promo-float-title {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--paper-ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .promo-float-footer {
+      display: contents;
+    }
+
+    .promo-float-clock {
+      display: none;
+    }
+
+    .promo-float-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 12px;
+      background-color: var(--accent);
+      color: #F4EFE4;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease);
+    }
+
+    .promo-float-cta:hover {
+      background-color: var(--paper-ink);
+      color: #F4EFE4;
+    }
+
+    .promo-float-close {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--paper-muted);
+      flex-shrink: 0;
+      transition: color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+
+    .promo-float-close:hover {
+      color: var(--paper-ink);
+      background-color: rgba(28, 26, 23, 0.08);
+    }
+
+    @media (max-width: 767px) {
+      body.has-promo-float .contacts-section {
+        padding-bottom: 84px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .promo-float-bar {
+        left: auto;
+        right: 24px;
+        bottom: 18px;
+        width: min(410px, calc(100vw - 48px));
+        min-height: 0;
+        padding: 0;
+        border: 1px solid #C8BEA9;
+        border-top: 2px solid var(--accent);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(28, 26, 23, 0.08);
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .promo-float-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background-color: #161412;
+        color: #EFEAE0;
+        padding: 7px 8px 7px 14px;
+        border-bottom: 1px solid rgba(28, 26, 23, 0.25);
+      }
+
+      .promo-float-head-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .promo-float-crest {
+        width: 42px;
+        height: 15px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .promo-float-kicker {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #C9B38C;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .promo-float-close {
+        min-width: 30px;
+        min-height: 30px;
+        width: 30px;
+        height: 30px;
+        color: #B8B2A6;
+      }
+
+      .promo-float-close:hover {
+        color: #FFFFFF;
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .promo-float-close--mobile {
+        display: none;
+      }
+
+      .promo-float-copy {
+        padding: 10px 15px 6px;
+      }
+
+      .promo-float-timer-mobile {
+        display: none !important;
+      }
+
+      .promo-float-title {
+        font-size: 14.5px;
+        line-height: 1.22;
+        display: block;
+        overflow: visible;
+        text-wrap: balance;
+      }
+
+      .promo-float-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 15px 12px;
+      }
+
+      .promo-float-clock {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .promo-float-clock[hidden] {
+        display: none;
+      }
+
+      .promo-float-clock-label {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--paper-muted);
+      }
+
+      .promo-float-timer {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.03em;
+        color: #B51B25;
+        white-space: nowrap;
+      }
+
+      .promo-float-cta {
+        min-height: 38px;
+        padding: 0 16px;
+        font-size: 11.5px;
+        margin-left: auto;
+      }
+    }
+
     /* ROUTE MODAL — FROSTED OBSIDIAN GLASS */
     .modal-backdrop {
       position: fixed;
@@ -3795,6 +4281,13 @@
       </div>
     </section>
 
+    <!-- 2.5 PROMOTIONAL SIGNAGE (STORE-DRIVEN EDITORIAL STRIP) -->
+    <section class="promo-strip-section" id="promo-strip-section" aria-label="Акции барбершопа" hidden>
+      <div class="container">
+        <div class="promo-strip-grid" id="promo-strip-grid"></div>
+      </div>
+    </section>
+
     <!-- 3. PRICE LIST (SEAMLESS OVER MARBLE) -->
     <section class="section section--seamless" id="services" aria-labelledby="services-heading">
       <div class="container">
@@ -4421,6 +4914,43 @@
     </div>
   </div>
 
+  <!-- FLOATING BRANDED PROMOTIONAL SIGNAGE BANNER -->
+  <aside class="promo-float-bar" id="promo-float-bar" aria-label="Акционное предложение" hidden>
+    <div class="promo-float-head">
+      <div class="promo-float-head-brand">
+        <svg class="promo-float-crest" viewBox="0 0 220 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 8H18.5L31 23L27.5 27L12 10.5V8Z" fill="#EFEAE0"/>
+          <path d="M12 72V15L42 48L62 8H74V72H61V34L42 58L24 34V72H12Z" fill="#EFEAE0"/>
+          <path d="M79 72V16.5L111 49.5L133 8H145V72H132V34L111 58.5L91 34V72H79Z" fill="#EFEAE0"/>
+          <path d="M79 8H92.5L117 36.5L111 43.5L79 11V8Z" fill="#D4232E"/>
+          <path d="M169 8H198L211 21.5L199.5 31.5L190.5 21.5H174L164 31V49L174 58.5H190.5L199.5 48.5L211 58.5L198 72H169L150 53.5V26.5L169 8Z" fill="#EFEAE0"/>
+        </svg>
+        <span class="promo-float-kicker" id="promo-float-kicker">Акция в зале</span>
+      </div>
+      <button type="button" class="promo-float-close" id="promo-float-close" aria-label="Скрыть акционную вывеску">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </button>
+    </div>
+    <div class="promo-float-copy">
+      <span class="promo-float-timer-mobile" id="promo-float-timer-mobile" hidden></span>
+      <div class="promo-float-title" id="promo-float-title"></div>
+    </div>
+    <div class="promo-float-footer">
+      <div class="promo-float-clock" id="promo-float-clock" hidden>
+        <span class="promo-float-clock-label">До конца акции</span>
+        <span class="promo-float-timer" id="promo-float-timer"></span>
+      </div>
+      <a class="promo-float-cta" id="promo-float-cta" href="#showcase">Подробнее</a>
+    </div>
+    <button type="button" class="promo-float-close promo-float-close--mobile" id="promo-float-close-mobile" aria-label="Скрыть акционную вывеску">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+    </button>
+  </aside>
+
   <script src="mmc-store.js"></script>
   <script>
     (function initApp() {
@@ -4677,6 +5207,406 @@
           card.appendChild(frame);
           card.appendChild(body);
           showcaseGridEl.appendChild(card);
+        });
+      }
+
+      const promoStripSectionEl = document.getElementById('promo-strip-section');
+      const promoStripGridEl = document.getElementById('promo-strip-grid');
+      const promoFloatBarEl = document.getElementById('promo-float-bar');
+      const promoFloatKickerEl = document.getElementById('promo-float-kicker');
+      const promoFloatClockEl = document.getElementById('promo-float-clock');
+      const promoFloatTimerEl = document.getElementById('promo-float-timer');
+      const promoFloatTimerMobileEl = document.getElementById('promo-float-timer-mobile');
+      const promoFloatTitleEl = document.getElementById('promo-float-title');
+      const promoFloatCtaEl = document.getElementById('promo-float-cta');
+      const promoFloatCloseBtn = document.getElementById('promo-float-close');
+      const promoFloatCloseMobileBtn = document.getElementById('promo-float-close-mobile');
+      const PROMO_DISMISS_SESSION_KEY = 'mmc_promo_dismissed_v1';
+      const PROMO_TIMERS_STORAGE_KEY = 'mmc_promo_timers_v1';
+      let promoClosedInView = false;
+      let promoOnceTimer = null;
+      let promoCountdownInterval = null;
+      let promoActiveCountdowns = [];
+      let promoCurrentFloatKey = '';
+      let promoCurrentMode = 'off';
+
+      function readDismissedPromoKey() {
+        try {
+          return window.sessionStorage ? (window.sessionStorage.getItem(PROMO_DISMISS_SESSION_KEY) || '') : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function writeDismissedPromoKey(key) {
+        try {
+          if (window.sessionStorage && key) {
+            window.sessionStorage.setItem(PROMO_DISMISS_SESSION_KEY, key);
+          }
+        } catch (_) {}
+      }
+
+      function readPromoTimersMap() {
+        try {
+          if (!window.localStorage) return {};
+          const raw = window.localStorage.getItem(PROMO_TIMERS_STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writePromoTimersMap(map) {
+        try {
+          if (window.localStorage && map && typeof map === 'object') {
+            window.localStorage.setItem(PROMO_TIMERS_STORAGE_KEY, JSON.stringify(map));
+          }
+        } catch (_) {}
+      }
+
+      function applyPromoLinkAttributes(anchorEl, rawHref) {
+        const safeHref = store.sanitizePromoHref ? store.sanitizePromoHref(rawHref) : '#services';
+        anchorEl.setAttribute('href', safeHref);
+        if (/^https?:\/\//i.test(safeHref)) {
+          anchorEl.setAttribute('target', '_blank');
+          anchorEl.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          anchorEl.removeAttribute('target');
+          anchorEl.removeAttribute('rel');
+        }
+      }
+
+      function hidePromoFloatingBar(persistSession) {
+        if (!promoFloatBarEl) return;
+        promoClosedInView = true;
+        if (persistSession && promoCurrentFloatKey) {
+          writeDismissedPromoKey(promoCurrentFloatKey);
+        }
+        promoFloatBarEl.classList.remove('is-visible');
+        document.body.classList.remove('has-promo-float');
+      }
+
+      function evaluateFloatingPromoVisibility() {
+        if (!promoFloatBarEl) return;
+        const shouldFloat = promoCurrentMode === 'always' || promoCurrentMode === 'sticky' || promoCurrentMode === 'once';
+        if (!shouldFloat || !promoCurrentFloatKey || promoClosedInView) {
+          promoFloatBarEl.classList.remove('is-visible');
+          document.body.classList.remove('has-promo-float');
+          return;
+        }
+        if (promoCurrentMode === 'once') {
+          if (readDismissedPromoKey() === promoCurrentFloatKey) {
+            promoFloatBarEl.classList.remove('is-visible');
+            document.body.classList.remove('has-promo-float');
+            return;
+          }
+          const scrolledEnough = (window.scrollY || window.pageYOffset || 0) > 160;
+          if (!scrolledEnough && !promoFloatBarEl.dataset.onceElapsed) {
+            return;
+          }
+        }
+        promoFloatBarEl.hidden = false;
+        window.requestAnimationFrame(function () {
+          if (!promoClosedInView) {
+            promoFloatBarEl.classList.add('is-visible');
+            document.body.classList.add('has-promo-float');
+          }
+        });
+      }
+
+      function stopPromoCountdownTicker() {
+        if (promoCountdownInterval) {
+          window.clearInterval(promoCountdownInterval);
+          promoCountdownInterval = null;
+        }
+      }
+
+      function refreshPromoCountdownNodes() {
+        if (!promoActiveCountdowns.length) {
+          stopPromoCountdownTicker();
+          return;
+        }
+        if (document.hidden) return;
+        const now = Date.now();
+        let anyExpired = false;
+        promoActiveCountdowns.forEach(function (entry) {
+          const remaining = entry.endMs - now;
+          if (remaining <= 0) {
+            anyExpired = true;
+            return;
+          }
+          const formatted = store.formatPromoCountdown
+            ? store.formatPromoCountdown(remaining)
+            : { compact: '', full: '' };
+          if (entry.inlineEl) {
+            entry.inlineEl.textContent = formatted.full;
+          }
+          if (entry.floatEl) {
+            entry.floatEl.textContent = formatted.full;
+          }
+          if (entry.floatMobileEl) {
+            entry.floatMobileEl.textContent = 'До ' + formatted.compact;
+          }
+        });
+        if (anyExpired) {
+          stopPromoCountdownTicker();
+          renderPromosFromStore();
+        }
+      }
+
+      function startPromoCountdownTicker() {
+        stopPromoCountdownTicker();
+        if (!promoActiveCountdowns.length) return;
+        refreshPromoCountdownNodes();
+        promoCountdownInterval = window.setInterval(refreshPromoCountdownNodes, 1000);
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && promoActiveCountdowns.length) {
+          refreshPromoCountdownNodes();
+        }
+      });
+
+      function createMmcCrestElement() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'promo-strip-crest');
+        svg.setAttribute('viewBox', '0 0 220 78');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('aria-hidden', 'true');
+        const paths = [
+          { d: 'M12 8H18.5L31 23L27.5 27L12 10.5V8Z', fill: '#1C1A17' },
+          { d: 'M12 72V15L42 48L62 8H74V72H61V34L42 58L24 34V72H12Z', fill: '#1C1A17' },
+          { d: 'M79 72V16.5L111 49.5L133 8H145V72H132V34L111 58.5L91 34V72H79Z', fill: '#1C1A17' },
+          { d: 'M79 8H92.5L117 36.5L111 43.5L79 11V8Z', fill: '#D4232E' },
+          { d: 'M169 8H198L211 21.5L199.5 31.5L190.5 21.5H174L164 31V49L174 58.5H190.5L199.5 48.5L211 58.5L198 72H169L150 53.5V26.5L169 8Z', fill: '#1C1A17' }
+        ];
+        paths.forEach(function (spec) {
+          const p = document.createElementNS(svgNS, 'path');
+          p.setAttribute('d', spec.d);
+          p.setAttribute('fill', spec.fill);
+          svg.appendChild(p);
+        });
+        return svg;
+      }
+
+      function renderPromosFromStore() {
+        const promoState = db.promos || { displayMode: 'off', items: [] };
+        const mode = promoState.displayMode || 'off';
+        const nowMs = Date.now();
+        const timersMap = readPromoTimersMap();
+        let timersMutated = false;
+
+        const visibleEntries = [];
+        (Array.isArray(promoState.items) ? promoState.items : []).forEach(function (item) {
+          if (!item || item.active === false || !String(item.title || '').trim()) return;
+          const cd = store.resolvePromoCountdownState
+            ? store.resolvePromoCountdownState(item, nowMs, timersMap)
+            : null;
+          if (cd && cd.shouldPersist && cd.key) {
+            timersMap[cd.key] = cd.endMs;
+            timersMutated = true;
+          }
+          if (cd && cd.expired) {
+            if (item.onExpire !== 'keep') {
+              return;
+            }
+            visibleEntries.push({ item: item, countdown: null });
+            return;
+          }
+          visibleEntries.push({ item: item, countdown: cd });
+        });
+
+        if (timersMutated) {
+          writePromoTimersMap(timersMap);
+        }
+
+        promoCurrentMode = mode;
+        promoActiveCountdowns = [];
+        const countdownById = new Map();
+
+        if (promoStripSectionEl && promoStripGridEl) {
+          const showInline = visibleEntries.length > 0 && (mode === 'always' || mode === 'once' || mode === 'inline');
+          promoStripGridEl.innerHTML = '';
+          promoStripSectionEl.hidden = !showInline;
+          if (showInline) {
+            promoStripGridEl.classList.toggle('is-multi', visibleEntries.length > 1);
+            visibleEntries.forEach(function (entry) {
+              const item = entry.item;
+              const cd = entry.countdown;
+              const card = document.createElement('article');
+              card.className = 'promo-strip-card';
+
+              const brandEl = document.createElement('div');
+              brandEl.className = 'promo-strip-brand';
+              brandEl.appendChild(createMmcCrestElement());
+              const brandLabel = document.createElement('span');
+              brandLabel.className = 'promo-strip-brand-label';
+              brandLabel.textContent = 'Барбершоп · Находка';
+              brandEl.appendChild(brandLabel);
+
+              const copy = document.createElement('div');
+              copy.className = 'promo-strip-copy';
+
+              const meta = document.createElement('div');
+              meta.className = 'promo-strip-meta';
+              const kicker = document.createElement('span');
+              kicker.className = 'promo-strip-kicker';
+              kicker.textContent = item.kicker || 'Акция';
+              meta.appendChild(kicker);
+              if (item.validUntil) {
+                const sep = document.createElement('span');
+                sep.className = 'promo-strip-sep';
+                sep.setAttribute('aria-hidden', 'true');
+                sep.textContent = '·';
+                meta.appendChild(sep);
+                const valid = document.createElement('span');
+                valid.className = 'promo-strip-valid';
+                valid.textContent = item.validUntil;
+                meta.appendChild(valid);
+              }
+
+              const title = document.createElement('h2');
+              title.className = 'promo-strip-title';
+              title.textContent = item.title;
+
+              copy.appendChild(meta);
+              copy.appendChild(title);
+
+              if (item.details) {
+                const desc = document.createElement('p');
+                desc.className = 'promo-strip-desc';
+                desc.textContent = item.details;
+                copy.appendChild(desc);
+              }
+
+              const aside = document.createElement('div');
+              aside.className = 'promo-strip-aside';
+
+              if (cd) {
+                const timerBox = document.createElement('div');
+                timerBox.className = 'promo-strip-timer-box';
+                const timerLbl = document.createElement('span');
+                timerLbl.className = 'promo-strip-timer-label';
+                timerLbl.textContent = 'До конца акции';
+                const timerEl = document.createElement('span');
+                timerEl.className = 'promo-strip-timer';
+                const formatted = store.formatPromoCountdown(cd.remainingMs);
+                timerEl.textContent = formatted.full;
+                timerBox.appendChild(timerLbl);
+                timerBox.appendChild(timerEl);
+                aside.appendChild(timerBox);
+                const tracker = { endMs: cd.endMs, inlineEl: timerEl, floatEl: null, floatMobileEl: null };
+                promoActiveCountdowns.push(tracker);
+                countdownById.set(item.id, tracker);
+              }
+
+              const cta = document.createElement('a');
+              cta.className = 'promo-strip-cta';
+              cta.textContent = (item.ctaText || 'Подробнее') + ' →';
+              applyPromoLinkAttributes(cta, item.ctaHref);
+              aside.appendChild(cta);
+
+              card.appendChild(brandEl);
+              card.appendChild(copy);
+              card.appendChild(aside);
+              promoStripGridEl.appendChild(card);
+            });
+          }
+        }
+
+        if (promoFloatBarEl) {
+          if (promoOnceTimer) {
+            window.clearTimeout(promoOnceTimer);
+            promoOnceTimer = null;
+          }
+          const showFloat = visibleEntries.length > 0 && (mode === 'always' || mode === 'sticky' || mode === 'once');
+          if (!showFloat) {
+            promoCurrentFloatKey = '';
+            promoFloatBarEl.hidden = true;
+            promoFloatBarEl.classList.remove('is-visible');
+            document.body.classList.remove('has-promo-float');
+            startPromoCountdownTicker();
+            return;
+          }
+          const primaryEntry = visibleEntries[0];
+          const primary = primaryEntry.item;
+          const primaryCd = primaryEntry.countdown;
+          const nextFloatKey = mode + ':' + primary.id + ':' + primary.title;
+          if (nextFloatKey !== promoCurrentFloatKey) {
+            promoClosedInView = false;
+            delete promoFloatBarEl.dataset.onceElapsed;
+          }
+          promoCurrentFloatKey = nextFloatKey;
+
+          if (promoFloatKickerEl) {
+            promoFloatKickerEl.textContent = primary.validUntil
+              ? (primary.kicker || 'Акция') + ' · ' + primary.validUntil
+              : (primary.kicker || 'Акция');
+          }
+          if (promoFloatTimerEl && promoFloatClockEl && promoFloatTimerMobileEl) {
+            if (primaryCd) {
+              const formattedFloat = store.formatPromoCountdown(primaryCd.remainingMs);
+              promoFloatTimerEl.textContent = formattedFloat.full;
+              promoFloatClockEl.hidden = false;
+              promoFloatTimerMobileEl.textContent = 'До ' + formattedFloat.compact;
+              promoFloatTimerMobileEl.hidden = false;
+              const existingTracker = countdownById.get(primary.id);
+              if (existingTracker) {
+                existingTracker.floatEl = promoFloatTimerEl;
+                existingTracker.floatMobileEl = promoFloatTimerMobileEl;
+              } else {
+                promoActiveCountdowns.push({
+                  endMs: primaryCd.endMs,
+                  inlineEl: null,
+                  floatEl: promoFloatTimerEl,
+                  floatMobileEl: promoFloatTimerMobileEl
+                });
+              }
+            } else {
+              promoFloatTimerEl.textContent = '';
+              promoFloatClockEl.hidden = true;
+              promoFloatTimerMobileEl.textContent = '';
+              promoFloatTimerMobileEl.hidden = true;
+            }
+          }
+          if (promoFloatTitleEl) {
+            promoFloatTitleEl.textContent = primary.title;
+          }
+          if (promoFloatCtaEl) {
+            promoFloatCtaEl.textContent = (primary.ctaText || 'Подробнее') + ' →';
+            applyPromoLinkAttributes(promoFloatCtaEl, primary.ctaHref);
+          }
+
+          if (mode === 'once') {
+            promoOnceTimer = window.setTimeout(function () {
+              promoFloatBarEl.dataset.onceElapsed = '1';
+              evaluateFloatingPromoVisibility();
+            }, 3400);
+          }
+          evaluateFloatingPromoVisibility();
+        }
+        startPromoCountdownTicker();
+      }
+
+      if (promoFloatCloseBtn) {
+        promoFloatCloseBtn.addEventListener('click', function () {
+          hidePromoFloatingBar(promoCurrentMode === 'once');
+        });
+      }
+      if (promoFloatCloseMobileBtn) {
+        promoFloatCloseMobileBtn.addEventListener('click', function () {
+          hidePromoFloatingBar(promoCurrentMode === 'once');
+        });
+      }
+
+      if (promoFloatCtaEl) {
+        promoFloatCtaEl.addEventListener('click', function () {
+          if (promoCurrentMode === 'once') {
+            writeDismissedPromoKey(promoCurrentFloatKey);
+          }
         });
       }
 
@@ -5617,6 +6547,9 @@
           });
         }
         updateMasterScrollCuts(activeScrollDir);
+        if (promoCurrentMode === 'once' && scrollY > 160 && !promoClosedInView) {
+          evaluateFloatingPromoVisibility();
+        }
       }
 
       window.addEventListener('scroll', function () {
@@ -6092,6 +7025,7 @@
 
       function hydrateAllFromStore(nextData) {
         db = nextData ? store.normalizeData(nextData) : store.loadData();
+        renderPromosFromStore();
         renderServiceBoard();
         renderInclusionsFromStore();
         renderMastersFromStore();

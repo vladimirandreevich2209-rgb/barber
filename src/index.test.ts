@@ -35,13 +35,41 @@ const store = require(path.resolve(process.cwd(), 'public', 'mmc-store.js')) as 
     inclusions: Array<{ id: string; title: string; desc: string }>;
     reviews: Array<{ id: string; author: string; source: string; rating: string; master: string; visit: string; text: string }>;
     showcase: Array<{ id: string; kicker: string; title: string; priceLabel: string; desc: string; src: string; alt: string }>;
+    promos: {
+      displayMode: string;
+      items: Array<{
+        id: string;
+        active: boolean;
+        kicker: string;
+        title: string;
+        details: string;
+        validUntil: string;
+        ctaText: string;
+        ctaHref: string;
+        timerType: string;
+        timerMinutes: number;
+        timerEndAt: string;
+        onExpire: string;
+      }>;
+    };
   };
+  PROMO_TIMER_TYPES: Array<{ value: string; label: string }>;
+  PROMO_EXPIRY_BEHAVIORS: Array<{ value: string; label: string }>;
   getDefaultData: () => typeof store.DEFAULT_DATA;
   formatPrice: (value: number | string | null | undefined) => string;
   normalizePhoneHref: (phone: string) => string;
   buildMasterRoleText: (master: { category?: string; reviews?: string }) => string;
   sanitizeExternalHttpUrl: (urlText: string) => string;
   sanitizeMediaSrc: (srcText: string, fallback?: string) => string;
+  sanitizePromoHref: (hrefText: string) => string;
+  normalizeTimerMinutes: (rawVal: unknown) => number;
+  normalizeTimerEndAt: (rawText: unknown) => string;
+  resolvePromoCountdownState: (
+    promo: { id?: string; timerType?: string; timerMinutes?: number; timerEndAt?: string },
+    nowMs: number,
+    visitEndsMap: Record<string, number>
+  ) => { timerType: string; key: string; endMs: number; remainingMs: number; expired: boolean; shouldPersist: boolean } | null;
+  formatPromoCountdown: (remainingMs: number) => { compact: string; full: string };
   normalizeData: (raw: unknown) => typeof store.DEFAULT_DATA;
   loadData: (storage?: Storage) => typeof store.DEFAULT_DATA;
   saveData: (data: unknown, storage?: Storage) => typeof store.DEFAULT_DATA;
@@ -596,4 +624,120 @@ test('includes visit inclusions, live 2GIS master-linked reviews, styling/certif
   assert.ok(adminHtml.includes('renderReviewsTab'));
   assert.ok(adminHtml.includes('renderShowcaseTab'));
 });
+
+test('MMC_STORE and UI support responsive promotional signage modes, XSS href sanitization, and admin management', () => {
+  const defaults = store.getDefaultData();
+  assert.equal(defaults.promos.displayMode, 'always');
+  assert.ok(defaults.promos.items.length >= 2);
+  assert.equal(defaults.promos.items[0].active, true);
+  assert.ok(defaults.promos.items[0].title.includes('10%'));
+  assert.equal(defaults.promos.items[0].ctaHref, '#showcase');
+
+  // Href sanitization
+  assert.equal(store.sanitizePromoHref('#services'), '#services');
+  assert.equal(store.sanitizePromoHref('https://t.me/mmc_barber'), 'https://t.me/mmc_barber');
+  assert.equal(store.sanitizePromoHref('javascript:alert(1)'), '#services');
+  assert.equal(store.sanitizePromoHref('data:text/html,<script>'), '#services');
+
+  const dirty = store.getDefaultData();
+  dirty.promos.displayMode = 'invalid_mode';
+  dirty.promos.items[0].ctaHref = 'javascript:alert(document.cookie)';
+  const normalized = store.normalizeData(dirty);
+  assert.equal(normalized.promos.displayMode, 'always');
+  assert.equal(normalized.promos.items[0].ctaHref, '#services');
+
+  // DOM & Admin wiring
+  assert.ok(html.includes('id="promo-strip-section"'));
+  assert.ok(html.includes('id="promo-float-bar"'));
+  assert.ok(html.includes('id="promo-float-close"'));
+  assert.ok(html.includes('renderPromosFromStore'));
+  assert.ok(html.includes('mmc_promo_dismissed_v1'));
+
+  assert.ok(adminHtml.includes('data-tab="promos"'));
+  assert.ok(adminHtml.includes('renderPromosTab'));
+  assert.ok(adminHtml.includes('id="promo-display-mode"'));
+  assert.ok(adminHtml.includes('id="preset-promo-holiday-btn"'));
+  assert.ok(adminHtml.includes('id="preset-promo-cosmetics-btn"'));
+  assert.ok(adminHtml.includes('id="add-promo-btn"'));
+});
+
+test('promo countdown timers support visit (30-60m) and calendar deadline modes with clean formatting and admin controls', () => {
+  assert.equal(store.PROMO_TIMER_TYPES.length, 3);
+  assert.equal(store.PROMO_EXPIRY_BEHAVIORS.length, 2);
+
+  // Normalization & clamping
+  assert.equal(store.normalizeTimerMinutes(3), 45);
+  assert.equal(store.normalizeTimerMinutes(30), 30);
+  assert.equal(store.normalizeTimerMinutes(60), 60);
+  assert.equal(store.normalizeTimerMinutes(5000), 1440);
+  assert.equal(store.normalizeTimerEndAt('not-a-date'), '');
+  assert.equal(store.normalizeTimerEndAt('2026-12-31T20:00'), '2026-12-31T20:00');
+
+  const dirty = store.getDefaultData();
+  dirty.promos.items[0].timerType = 'bogus_timer';
+  dirty.promos.items[0].timerMinutes = -10;
+  dirty.promos.items[0].onExpire = 'explode';
+  const cleaned = store.normalizeData(dirty);
+  assert.equal(cleaned.promos.items[0].timerType, 'none');
+  assert.equal(cleaned.promos.items[0].timerMinutes, 45);
+  assert.equal(cleaned.promos.items[0].onExpire, 'hide');
+
+  // Visit mode: persists deadline on first view and reuses it without resetting
+  const t0 = 1_765_000_000_000;
+  const visitPromo = { id: 'p-visit', timerType: 'visit', timerMinutes: 45, timerEndAt: '', onExpire: 'keep' };
+  const map: Record<string, number> = {};
+  const firstVisit = store.resolvePromoCountdownState(visitPromo, t0, map);
+  assert.ok(firstVisit);
+  assert.equal(firstVisit.shouldPersist, true);
+  assert.equal(firstVisit.expired, false);
+  assert.equal(firstVisit.endMs, t0 + 45 * 60_000);
+  map[firstVisit.key] = firstVisit.endMs;
+
+  const laterVisit = store.resolvePromoCountdownState(visitPromo, t0 + 10 * 60_000, map);
+  assert.ok(laterVisit);
+  assert.equal(laterVisit.shouldPersist, false);
+  assert.equal(laterVisit.remainingMs, 35 * 60_000);
+  assert.equal(laterVisit.expired, false);
+
+  const expiredVisit = store.resolvePromoCountdownState(visitPromo, t0 + 46 * 60_000, map);
+  assert.ok(expiredVisit);
+  assert.equal(expiredVisit.expired, true);
+  assert.equal(expiredVisit.remainingMs, 0);
+
+  // Calendar deadline mode
+  const deadlineEnd = Date.parse('2026-12-31T20:00');
+  const deadlinePromo = { id: 'p-ny', timerType: 'deadline', timerMinutes: 45, timerEndAt: '2026-12-31T20:00', onExpire: 'hide' };
+  const activeDeadline = store.resolvePromoCountdownState(deadlinePromo, deadlineEnd - (3 * 86_400_000 + 2 * 3_600_000), {});
+  assert.ok(activeDeadline);
+  assert.equal(activeDeadline.expired, false);
+  assert.equal(activeDeadline.shouldPersist, false);
+
+  // Countdown formatting
+  const fmtMultiDay = store.formatPromoCountdown(3 * 86_400_000 + 4 * 3_600_000 + 15 * 60_000);
+  assert.equal(fmtMultiDay.compact, '3д 04ч');
+  assert.equal(fmtMultiDay.full, '3 дн · 04:15');
+
+  const fmtUnderHour = store.formatPromoCountdown(44 * 60_000 + 9_000);
+  assert.equal(fmtUnderHour.compact, '44:09');
+  assert.equal(fmtUnderHour.full, '44:09');
+
+  const fmtHours = store.formatPromoCountdown(2 * 3_600_000 + 5 * 60_000 + 3_000);
+  assert.equal(fmtHours.compact, '02:05:03');
+  assert.equal(store.formatPromoCountdown(0).compact, '00:00');
+
+  // Public HTML & Admin controls
+  assert.ok(html.includes('id="promo-float-timer"'));
+  assert.ok(html.includes('id="promo-float-timer-mobile"'));
+  assert.ok(html.includes('id="promo-float-close-mobile"'));
+  assert.ok(html.includes('createMmcCrestElement'));
+  assert.ok(html.includes('PROMO_TIMERS_STORAGE_KEY'));
+  assert.ok(html.includes('refreshPromoCountdownNodes'));
+  assert.ok(adminHtml.includes('data-promo-timer-type'));
+  assert.ok(adminHtml.includes('data-promo-timer-minutes'));
+  assert.ok(adminHtml.includes('data-promo-mins-preset'));
+  assert.ok(adminHtml.includes('data-promo-timer-end'));
+  assert.ok(adminHtml.includes('data-promo-deadline-preset'));
+  assert.ok(adminHtml.includes('data-promo-expire'));
+});
+
 

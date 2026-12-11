@@ -1062,6 +1062,10 @@
           <span>Стайлинг и сертификаты</span>
           <span class="nav-tab-count tabular" id="count-showcase">3</span>
         </button>
+        <button type="button" class="nav-tab" role="tab" data-tab="promos" aria-selected="false">
+          <span>Акции и вывески</span>
+          <span class="nav-tab-count tabular" id="count-promos">2</span>
+        </button>
         <button type="button" class="nav-tab" role="tab" data-tab="contacts" aria-selected="false">
           <span>Контакты и низ сайта</span>
           <span class="nav-tab-count tabular">4</span>
@@ -1151,6 +1155,7 @@
       const countLookbookEl = document.getElementById('count-lookbook');
       const countReviewsEl = document.getElementById('count-reviews');
       const countShowcaseEl = document.getElementById('count-showcase');
+      const countPromosEl = document.getElementById('count-promos');
 
       const TAB_LABELS = {
         masters: 'Мастера и работы',
@@ -1158,6 +1163,7 @@
         lookbook: 'Работы и пространство',
         reviews: 'Отзывы гостей',
         showcase: 'Стайлинг и сертификаты',
+        promos: 'Акции и вывески',
         contacts: 'Контакты и низ сайта',
         security: 'Безопасность и доступ'
       };
@@ -1401,6 +1407,10 @@
         countLookbookEl.textContent = String(db.lookbook.length);
         if (countReviewsEl) countReviewsEl.textContent = String((db.reviews || []).length);
         if (countShowcaseEl) countShowcaseEl.textContent = String((db.showcase || []).length);
+        if (countPromosEl) {
+          const promoItems = (db.promos && Array.isArray(db.promos.items)) ? db.promos.items : [];
+          countPromosEl.textContent = String(promoItems.length);
+        }
       }
 
       function escapeAttr(str) {
@@ -1466,6 +1476,7 @@
         else if (activeTab === 'lookbook') renderLookbookTab();
         else if (activeTab === 'reviews') renderReviewsTab();
         else if (activeTab === 'showcase') renderShowcaseTab();
+        else if (activeTab === 'promos') renderPromosTab();
         else if (activeTab === 'contacts') renderContactsTab();
         else if (activeTab === 'security') renderSecurityTab();
       }
@@ -2636,6 +2647,425 @@
             db.showcase.splice(idx, 1);
             persistDb('Позиция удалена из витрины');
             renderShowcaseTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 3C. PROMOS ("АКЦИИ И ВЫВЕСКИ")
+      // =========================================================================
+      function formatLocalDatetimeInput(ms) {
+        const d = new Date(ms);
+        const pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+          'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function computeQuickDeadline(kind) {
+        const now = new Date();
+        if (kind === '1d') {
+          return formatLocalDatetimeInput(now.getTime() + 86400000);
+        }
+        if (kind === '7d') {
+          const target = new Date(now.getTime() + 7 * 86400000);
+          target.setHours(20, 0, 0, 0);
+          return formatLocalDatetimeInput(target.getTime());
+        }
+        const year = now.getMonth() === 11 && now.getDate() > 31 ? now.getFullYear() + 1 : now.getFullYear();
+        return year + '-12-31T20:00';
+      }
+
+      function renderPromosTab() {
+        if (!db.promos || typeof db.promos !== 'object') {
+          db.promos = { displayMode: 'always', items: [] };
+        }
+        const promos = db.promos;
+        const items = Array.isArray(promos.items) ? promos.items : [];
+        const activeItems = items.filter(function (it) { return it && it.active !== false; });
+        const previewItem = activeItems[0] || items[0] || null;
+
+        const modeOptionsHtml = (store.PROMO_DISPLAY_MODES || []).map(function (m) {
+          const selected = m.value === promos.displayMode ? ' selected' : '';
+          return '<option value="' + escapeAttr(m.value) + '"' + selected + '>' + escapeHtml(m.label) + '</option>';
+        }).join('');
+
+        let previewTimerText = '';
+        if (previewItem && previewItem.timerType && previewItem.timerType !== 'none' && store.resolvePromoCountdownState) {
+          const cdPreview = store.resolvePromoCountdownState(previewItem, Date.now(), {});
+          if (cdPreview && store.formatPromoCountdown) {
+            previewTimerText = 'ДО ' + store.formatPromoCountdown(cdPreview.remainingMs).compact;
+          }
+        }
+
+        const mobilePreviewHtml = !previewItem || promos.displayMode === 'off' || !activeItems.length
+          ? '<div style="font-size:12.5px;color:var(--muted);padding:10px 12px;border:1px dashed var(--border-strong);border-radius:6px;">Сейчас плавающая вывеска скрыта (выключен режим или нет активных акций).</div>'
+          : (
+            '<div style="max-width:390px;background:#EAE3D5;border:1px solid #C8BEA9;border-top:2px solid var(--accent);padding:5px 6px 5px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;border-radius:2px;">' +
+              '<div style="min-width:0;">' +
+                (previewTimerText ? '<div id="promo-preview-timer" style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;line-height:1.05;letter-spacing:0.06em;color:#B51B25;margin-bottom:2px;">' + escapeHtml(previewTimerText) + '</div>' : '') +
+                '<div id="promo-preview-title" style="font-family:var(--font-display);font-size:11.5px;font-weight:800;line-height:1.15;color:#1C1A17;">' + escapeHtml(previewItem.title) + '</div>' +
+              '</div>' +
+              '<span id="promo-preview-cta" style="display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;background:var(--accent);color:#F4EFE4;font-family:var(--font-display);font-size:11px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;">' + escapeHtml(previewItem.ctaText || 'Подробнее') + '</span>' +
+              '<span style="width:28px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:#615B51;font-size:16px;">×</span>' +
+            '</div>'
+          );
+
+        const cardsHtml = !items.length
+          ? '<div class="empty-state"><p>Вывесок пока нет. Создайте первую акцию или выберите шаблон выше.</p><button type="button" class="btn btn--primary" id="add-promo-empty-btn">+ Добавить вывеску</button></div>'
+          : '<div class="lookbook-admin-grid">' +
+            items.map(function (item, idx) {
+              const targetOptions = '<option value="">Быстрый переход на раздел…</option>' +
+                (store.PROMO_TARGET_OPTIONS || []).map(function (opt) {
+                  const sel = opt.value === item.ctaHref ? ' selected' : '';
+                  return '<option value="' + escapeAttr(opt.value) + '"' + sel + '>' + escapeHtml(opt.label) + '</option>';
+                }).join('');
+
+              const tType = item.timerType || 'none';
+              const timerTypeOptions = (store.PROMO_TIMER_TYPES || []).map(function (opt) {
+                const sel = opt.value === tType ? ' selected' : '';
+                return '<option value="' + escapeAttr(opt.value) + '"' + sel + '>' + escapeHtml(opt.label) + '</option>';
+              }).join('');
+
+              const expireOptions = (store.PROMO_EXPIRY_BEHAVIORS || []).map(function (opt) {
+                const sel = opt.value === (item.onExpire || 'hide') ? ' selected' : '';
+                return '<option value="' + escapeAttr(opt.value) + '"' + sel + '>' + escapeHtml(opt.label) + '</option>';
+              }).join('');
+
+              const timerConfigHtml = tType === 'visit'
+                ? (
+                  '<div class="form-grid form-grid--2">' +
+                    '<div>' +
+                      '<label class="field-label">Минут с входа гостя (5–1440)</label>' +
+                      '<input class="input" type="number" min="5" max="1440" data-promo-timer-minutes="' + idx + '" value="' + escapeAttr(String(item.timerMinutes || 45)) + '">' +
+                      '<div class="inline-actions" style="margin-top:6px;">' +
+                        '<button type="button" class="btn btn--sm" data-promo-mins-preset="' + idx + ':30">30 мин</button>' +
+                        '<button type="button" class="btn btn--sm" data-promo-mins-preset="' + idx + ':45">45 мин</button>' +
+                        '<button type="button" class="btn btn--sm" data-promo-mins-preset="' + idx + ':60">60 мин</button>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">После окончания времени</label>' +
+                      '<select class="select" data-promo-expire="' + idx + '">' + expireOptions + '</select>' +
+                    '</div>' +
+                  '</div>'
+                )
+                : tType === 'deadline'
+                  ? (
+                    '<div class="form-grid form-grid--2">' +
+                      '<div>' +
+                        '<label class="field-label">Дата и время окончания</label>' +
+                        '<input class="input" type="datetime-local" data-promo-timer-end="' + idx + '" value="' + escapeAttr(item.timerEndAt || computeQuickDeadline('7d')) + '">' +
+                        '<div class="inline-actions" style="margin-top:6px;">' +
+                          '<button type="button" class="btn btn--sm" data-promo-deadline-preset="' + idx + ':1d">+24 часа</button>' +
+                          '<button type="button" class="btn btn--sm" data-promo-deadline-preset="' + idx + ':7d">+7 дней</button>' +
+                          '<button type="button" class="btn btn--sm" data-promo-deadline-preset="' + idx + ':eoy">31 дек</button>' +
+                        '</div>' +
+                      '</div>' +
+                      '<div>' +
+                        '<label class="field-label">После окончания времени</label>' +
+                        '<select class="select" data-promo-expire="' + idx + '">' + expireOptions + '</select>' +
+                      '</div>' +
+                    '</div>'
+                  )
+                  : '';
+
+              return (
+                '<div class="lookbook-admin-card">' +
+                  '<div class="lookbook-admin-head">' +
+                    '<label class="checkbox-item" style="font-weight:700;">' +
+                      '<input type="checkbox" data-promo-active="' + idx + '"' + (item.active !== false ? ' checked' : '') + '>' +
+                      '<span>Активна #' + String(idx + 1).padStart(2, '0') + '</span>' +
+                    '</label>' +
+                    '<div class="inline-actions">' +
+                      '<button type="button" class="btn btn--sm" data-move-promo="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Раньше">↑</button>' +
+                      '<button type="button" class="btn btn--sm" data-move-promo="' + idx + ':1"' + (idx === items.length - 1 ? ' disabled' : '') + ' aria-label="Позже">↓</button>' +
+                      '<button type="button" class="btn btn--sm btn--danger" data-del-promo="' + idx + '">Удалить</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="form-grid form-grid--2">' +
+                    '<div>' +
+                      '<label class="field-label">Метка сверху (повод)</label>' +
+                      '<input class="input" type="text" data-promo-field="kicker" data-pidx="' + idx + '" value="' + escapeAttr(item.kicker || '') + '" placeholder="Акция в зале">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Срок действия (подпись)</label>' +
+                      '<input class="input" type="text" data-promo-field="validUntil" data-pidx="' + idx + '" value="' + escapeAttr(item.validUntil || '') + '" placeholder="Акция визита">' +
+                    '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Заголовок вывески (виден на телефоне и ПК)</label>' +
+                    '<input class="input" type="text" data-promo-field="title" data-pidx="' + idx + '" value="' + escapeAttr(item.title) + '" placeholder="Скидка 10% на стрижку при покупке косметики">' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Описание условий</label>' +
+                    '<textarea class="textarea" data-promo-field="details" data-pidx="' + idx + '">' + escapeHtml(item.details || '') + '</textarea>' +
+                  '</div>' +
+                  '<div class="form-grid form-grid--2">' +
+                    '<div>' +
+                      '<label class="field-label">Текст кнопки</label>' +
+                      '<input class="input" type="text" data-promo-field="ctaText" data-pidx="' + idx + '" value="' + escapeAttr(item.ctaText || '') + '" placeholder="К витрине">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="field-label">Раздел при клике</label>' +
+                      '<select class="select" data-promo-target="' + idx + '">' + targetOptions + '</select>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Якорь или ссылка кнопки</label>' +
+                    '<input class="input" type="text" data-promo-field="ctaHref" data-pidx="' + idx + '" value="' + escapeAttr(item.ctaHref || '#services') + '" placeholder="#showcase или https://...">' +
+                  '</div>' +
+                  '<div style="border-top:1px solid var(--border);padding-top:10px;margin-top:2px;">' +
+                    '<label class="field-label">Таймер обратного отсчёта</label>' +
+                    '<select class="select" data-promo-timer-type="' + idx + '">' + timerTypeOptions + '</select>' +
+                  '</div>' +
+                  timerConfigHtml +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+
+        contentEl.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<h1 class="section-title">Акционные вывески и баннеры</h1>' +
+              '<p class="section-subtitle">Настраивайте постоянные, разовые и срочные акции с таймером (на визит или до конкретной даты) под телефон и ПК.</p>' +
+            '</div>' +
+            '<div class="inline-actions">' +
+              '<button type="button" class="btn" id="preset-promo-holiday-btn">+ К Новому году</button>' +
+              '<button type="button" class="btn" id="preset-promo-cosmetics-btn">+ Косметика −10%</button>' +
+              '<button type="button" class="btn btn--primary" id="add-promo-btn">+ Новая вывеска</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel" style="margin-bottom:20px;">' +
+            '<div class="form-grid form-grid--2" style="align-items:start;">' +
+              '<div>' +
+                '<label class="field-label" for="promo-display-mode">Режим показа вывесок</label>' +
+                '<select id="promo-display-mode" class="select">' + modeOptionsHtml + '</select>' +
+                '<p class="field-hint">В режиме «Разовый баннер» плашка появляется при прокрутке и запоминает закрытие на время визита. Таймер визита запоминается за браузером без обнуления при перезагрузке.</p>' +
+              '</div>' +
+              '<div>' +
+                '<span class="field-label">Превью нижней вывески на телефоне (390 px)</span>' +
+                mobilePreviewHtml +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          cardsHtml;
+
+        const modeSel = document.getElementById('promo-display-mode');
+        if (modeSel) {
+          modeSel.addEventListener('change', function () {
+            db.promos.displayMode = modeSel.value;
+            persistDb('Режим вывесок обновлён');
+            renderPromosTab();
+          });
+        }
+
+        function pushPromo(preset) {
+          db.promos.items = db.promos.items || [];
+          db.promos.items.unshift(preset);
+          persistDb('Акционная вывеска добавлена');
+          renderPromosTab();
+        }
+
+        const addPromoBtn = document.getElementById('add-promo-btn');
+        if (addPromoBtn) {
+          addPromoBtn.addEventListener('click', function () {
+            pushPromo({
+              id: 'promo-' + Date.now(),
+              active: true,
+              kicker: 'Спецпредложение',
+              title: 'Новая акция барбершопа',
+              details: 'Краткие условия акции для гостей на стойке или при записи.',
+              validUntil: 'Неделя спеццен',
+              ctaText: 'Услуги и цены',
+              ctaHref: '#services',
+              timerType: 'deadline',
+              timerMinutes: 45,
+              timerEndAt: computeQuickDeadline('7d'),
+              onExpire: 'hide'
+            });
+          });
+        }
+        const addPromoEmptyBtn = document.getElementById('add-promo-empty-btn');
+        if (addPromoEmptyBtn && addPromoBtn) {
+          addPromoEmptyBtn.addEventListener('click', function () { addPromoBtn.click(); });
+        }
+
+        const holidayBtn = document.getElementById('preset-promo-holiday-btn');
+        if (holidayBtn) {
+          holidayBtn.addEventListener('click', function () {
+            pushPromo({
+              id: 'promo-holiday-' + Date.now(),
+              active: true,
+              kicker: 'Новогодняя акция',
+              title: 'Скидки к Новому году на комплексы и сертификаты',
+              details: 'Специальная цена на комбо «Стрижка + Борода» и подарочные сертификаты в конвертах с сургучной печатью.',
+              validUntil: 'До 31 декабря',
+              ctaText: 'Услуги и цены',
+              ctaHref: '#services',
+              timerType: 'deadline',
+              timerMinutes: 45,
+              timerEndAt: computeQuickDeadline('eoy'),
+              onExpire: 'hide'
+            });
+          });
+        }
+
+        const cosmeticsBtn = document.getElementById('preset-promo-cosmetics-btn');
+        if (cosmeticsBtn) {
+          cosmeticsBtn.addEventListener('click', function () {
+            pushPromo({
+              id: 'promo-cosmetics-' + Date.now(),
+              active: true,
+              kicker: 'Акция в зале',
+              title: 'Купи косметику + закажи стрижку = −10%',
+              details: 'При покупке любого стайлинга Morgan\'s, Reuzel или Proraso даём скидку 10% на стрижку сразу на стойке.',
+              validUntil: 'Акция визита',
+              ctaText: 'К витрине',
+              ctaHref: '#showcase',
+              timerType: 'visit',
+              timerMinutes: 45,
+              timerEndAt: '',
+              onExpire: 'keep'
+            });
+          });
+        }
+
+        document.querySelectorAll('[data-promo-active]').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            const idx = parseInt(chk.getAttribute('data-promo-active'), 10);
+            if (!db.promos.items[idx]) return;
+            db.promos.items[idx].active = chk.checked;
+            persistDb(chk.checked ? 'Вывеска включена' : 'Вывеска отключена');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-target]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            if (!sel.value) return;
+            const idx = parseInt(sel.getAttribute('data-promo-target'), 10);
+            if (!db.promos.items[idx]) return;
+            db.promos.items[idx].ctaHref = sel.value;
+            const inp = document.querySelector('[data-promo-field="ctaHref"][data-pidx="' + idx + '"]');
+            if (inp) inp.value = sel.value;
+            persistDb('Переход по кнопке обновлён');
+          });
+        });
+
+        document.querySelectorAll('[data-promo-timer-type]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            const idx = parseInt(sel.getAttribute('data-promo-timer-type'), 10);
+            const targetItem = db.promos.items[idx];
+            if (!targetItem) return;
+            targetItem.timerType = sel.value;
+            if (sel.value === 'visit' && (!targetItem.timerMinutes || targetItem.timerMinutes < 5)) {
+              targetItem.timerMinutes = 45;
+            }
+            if (sel.value === 'deadline' && !targetItem.timerEndAt) {
+              targetItem.timerEndAt = computeQuickDeadline('7d');
+            }
+            persistDb('Режим таймера обновлён');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-expire]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            const idx = parseInt(sel.getAttribute('data-promo-expire'), 10);
+            if (!db.promos.items[idx]) return;
+            db.promos.items[idx].onExpire = sel.value;
+            persistDb('Поведение после окончания обновлено');
+          });
+        });
+
+        document.querySelectorAll('[data-promo-timer-minutes]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const idx = parseInt(inp.getAttribute('data-promo-timer-minutes'), 10);
+            if (!db.promos.items[idx]) return;
+            const normalizedMins = store.normalizeTimerMinutes ? store.normalizeTimerMinutes(inp.value) : 45;
+            db.promos.items[idx].timerMinutes = normalizedMins;
+            inp.value = String(normalizedMins);
+            persistDb('Длительность таймера обновлена');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-mins-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-promo-mins-preset').split(':');
+            const idx = parseInt(parts[0], 10);
+            const mins = parseInt(parts[1], 10);
+            if (!db.promos.items[idx]) return;
+            db.promos.items[idx].timerMinutes = mins;
+            persistDb('Таймер установлен на ' + mins + ' мин');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-timer-end]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const idx = parseInt(inp.getAttribute('data-promo-timer-end'), 10);
+            if (!db.promos.items[idx]) return;
+            db.promos.items[idx].timerEndAt = inp.value;
+            persistDb('Дедлайн таймера обновлён');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-deadline-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-promo-deadline-preset').split(':');
+            const idx = parseInt(parts[0], 10);
+            const kind = parts[1];
+            if (!db.promos.items[idx]) return;
+            db.promos.items[idx].timerEndAt = computeQuickDeadline(kind);
+            persistDb('Дедлайн акции обновлён');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-promo-field]').forEach(function (el) {
+          function syncPromoField() {
+            const key = el.getAttribute('data-promo-field');
+            const idx = parseInt(el.getAttribute('data-pidx'), 10);
+            if (!db.promos.items || !db.promos.items[idx]) return;
+            db.promos.items[idx][key] = el.value;
+            persistDb();
+            const firstActive = db.promos.items.find(function (it) { return it && it.active !== false; }) || db.promos.items[0];
+            if (firstActive === db.promos.items[idx]) {
+              const pTitle = document.getElementById('promo-preview-title');
+              const pCta = document.getElementById('promo-preview-cta');
+              if (key === 'title' && pTitle) pTitle.textContent = el.value;
+              if (key === 'ctaText' && pCta) pCta.textContent = el.value || 'Подробнее';
+            }
+          }
+          el.addEventListener('input', syncPromoField);
+          el.addEventListener('change', syncPromoField);
+        });
+
+        document.querySelectorAll('[data-move-promo]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.getAttribute('data-move-promo').split(':');
+            const idx = parseInt(parts[0], 10);
+            const delta = parseInt(parts[1], 10);
+            const target = idx + delta;
+            if (target < 0 || target >= db.promos.items.length) return;
+            const item = db.promos.items.splice(idx, 1)[0];
+            db.promos.items.splice(target, 0, item);
+            persistDb('Порядок вывесок обновлён');
+            renderPromosTab();
+          });
+        });
+
+        document.querySelectorAll('[data-del-promo]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-del-promo'), 10);
+            db.promos.items.splice(idx, 1);
+            persistDb('Вывеска удалена');
+            renderPromosTab();
           });
         });
       }
