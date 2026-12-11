@@ -754,11 +754,12 @@ test('promo countdown timers support visit (30-60m) and calendar deadline modes 
 test('footer developer credit links to ПУЛЬС with local brand logo asset', () => {
   assert.ok(html.includes('href="https://vladimirandreevich2209-rgb.github.io/digital/#top"'));
   assert.ok(html.includes('Разработка сайта — ПУЛЬС'));
-  assert.ok(html.includes('src="assets/aistudio/image_69e78f5f.png"'));
+  assert.ok(html.includes('src="img/pulse-logo.png"'));
+  assert.equal(html.includes('assets/aistudio/'), false, 'Do not reference non-synced assets/aistudio/ paths in index.html');
   assert.equal(
-    fs.existsSync(path.resolve(process.cwd(), 'public', 'assets', 'aistudio', 'image_69e78f5f.png')),
+    fs.existsSync(path.resolve(process.cwd(), 'public', 'img', 'pulse-logo.png')),
     true,
-    'Missing ПУЛЬС logo asset'
+    'Missing ПУЛЬС logo asset in public/img/pulse-logo.png'
   );
 });
 
